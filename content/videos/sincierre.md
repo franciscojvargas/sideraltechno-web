@@ -162,7 +162,7 @@ noDicho:
   - "Que la UNESCO declarara patrimonio el techno de Berlín: es el inventario nacional alemán."
 preguntasAbiertas:
   - "¿Hasta qué hora has bailado tú?"
-relacionados: [muro, loveparade]
+relacionados: [muro, loveparade, berghain]
 cuentas:
   - { red: instagram, usuario: clubcommission, nombre: "Clubcommission Berlin" }
   - { red: instagram, usuario: ravetheplanet, nombre: "Rave The Planet" }
