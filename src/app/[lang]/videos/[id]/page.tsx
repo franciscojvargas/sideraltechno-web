@@ -9,7 +9,7 @@ import { IconoInstagram, SeguirInstagram } from "@/components/Redes";
 import { enIdioma, tarjeta, todosLosVideos, urlInstagram, urlTiktok, videoPorId, videosPublicados } from "@/lib/content";
 import { fechaISO, fechaLarga } from "@/lib/fechas";
 import { idiomaActual, idiomaDesconocido } from "@/lib/idioma-actual";
-import { IDIOMAS, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
+import { IDIOMAS, IDIOMA_ORIGINAL, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
 import { MOSTRAR_BORRADORES, SITIO, mailto, jsonLd } from "@/lib/sitio";
 import { TEXTOS } from "@/lib/textos";
 
@@ -39,11 +39,13 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/videos/[id
   const idioma = await idiomaActual();
   const v = enIdioma(original, idioma);
   const camino = `/videos/${v.id}`;
+  // Las etiquetas solo existen en español: en otro idioma la ficha hereda las palabras clave del sitio.
+  const etiquetas = idioma === IDIOMA_ORIGINAL ? v.etiquetas : undefined;
   return {
     title: v.titulo,
     description: v.resumen,
     alternates: { canonical: ruta(idioma, camino), languages: alternativas(camino), types: { "application/rss+xml": ruta(idioma, "/feed.xml") } },
-    keywords: v.etiquetas,
+    ...(etiquetas && { keywords: etiquetas }),
     openGraph: {
       type: "article",
       siteName: SITIO.nombre,
@@ -55,7 +57,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/videos/[id
       publishedTime: fechaISO(v.publicado),
       modifiedTime: fechaISO(v.actualizado),
       section: v.serie,
-      tags: v.etiquetas,
+      ...(etiquetas && { tags: etiquetas }),
       images: [{ url: ruta(idioma, `${camino}/og.png`), width: 1200, height: 630, alt: v.titulo }],
     },
     robots: v.estado === "publicado" ? undefined : { index: false, follow: false },
@@ -97,7 +99,7 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
         mainEntityOfPage: url,
         image: `${SITIO.url}/portadas/${v.id}.jpg`,
         articleSection: v.serie,
-        keywords: v.etiquetas.join(", "),
+        ...(idioma === IDIOMA_ORIGINAL && { keywords: v.etiquetas.join(", ") }),
         citation: v.fuentes.filter((f) => f.url).map((f) => ({ "@type": "CreativeWork", name: f.titulo ?? f.medio, url: f.url, publisher: f.medio })),
         ...(ig && {
           video: {
@@ -143,7 +145,7 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
           <p className="etiqueta flex flex-wrap gap-x-5 gap-y-2 tabular-nums">
             {v.serie && <span lang={langContenido}>{v.serie}</span>}
             {v.publicado && <time dateTime={fechaISO(v.publicado)}>{fechaLarga(v.publicado, idioma)}</time>}
-            {v.lugar && <span>{[v.lugar.municipio ?? v.lugar.nombre, v.lugar.provincia].filter(Boolean).join(", ")}</span>}
+            {v.lugar && <span lang={idioma === IDIOMA_ORIGINAL ? undefined : IDIOMA_ORIGINAL}>{[v.lugar.municipio ?? v.lugar.nombre, v.lugar.provincia].filter(Boolean).join(", ")}</span>}
             {v.estado === "borrador" && <span className="text-blanco/60">{t.borrador}</span>}
           </p>
           <h1 className="titular mt-5 max-w-5xl text-[clamp(2.1rem,4.6vw,5.25rem)]" lang={langContenido}>{v.titulo}</h1>

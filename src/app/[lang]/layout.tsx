@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const idioma = await idiomaActual();
   return (
     <html lang={idioma} className={`${arimo.variable} h-full antialiased`}>
-      <body className="grano flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col">
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-blanco focus:px-3 focus:py-2 focus:text-carbon">
           {TEXTOS[idioma].saltar}
         </a>
