@@ -112,7 +112,7 @@ preguntasAbiertas:
   - "¿Hubo una etapa con otro nombre entre Armilla y La Zubia? Un comentario habla de «Revert»."
   - "Las fiestas en una sala de El Padul tras el cierre de Armilla, con Óscar Mulero y Alan Fitzpatrick: ¿quién tiene un flyer o una fecha?"
   - "¿Cuál es el origen del nombre «Industrial Copera»?"
-relacionados: [florida, mulero, barraca]
+relacionados: [florida, mulero, barraca, domo]
 cuentas:
   - { red: instagram, usuario: industrialcopera, nombre: "Industrial Copera" }
 en:
