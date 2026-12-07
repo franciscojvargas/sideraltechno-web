@@ -8,6 +8,8 @@
     "publicar": "node scripts/publicar.ts",
     "prebuild": "node scripts/validar.ts",
     "build": "next build",
+    "postbuild": "node scripts/tamanos.ts",
+    "tamanos": "node scripts/tamanos.ts",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

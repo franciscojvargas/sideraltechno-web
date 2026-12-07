@@ -36,15 +36,15 @@ export default async function Inicio() {
 
       <section className="marco grid items-center gap-12 pb-14 pt-10 sm:gap-16 sm:pb-20 sm:pt-16 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-24">
         <div>
-          <p className="etiqueta entra">{t.portada.etiqueta(SITIO.usuarioInstagram)}</p>
-          <h1 className="titular entra entra-2 mt-6 text-[clamp(2.75rem,7.2vw,8.5rem)]">
+          <p className="etiqueta">{t.portada.etiqueta(SITIO.usuarioInstagram)}</p>
+          <h1 className="titular mt-6 text-[clamp(2.75rem,7.2vw,8.5rem)]">
             {t.portada.titular}
             <br />
             <span className="text-gris">{t.portada.titular2}</span>
           </h1>
-          <span className="regla entra entra-3 mt-8 w-16 sm:mt-10" />
-          <p className="entra entra-3 mt-8 max-w-lg text-lg leading-relaxed text-gris sm:text-xl">{t.portada.intro}</p>
-          <div className="entra entra-3 mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap xs:items-center sm:mt-10">
+          <span className="regla mt-8 w-16 sm:mt-10" />
+          <p className="mt-8 max-w-lg text-lg leading-relaxed text-gris sm:text-xl">{t.portada.intro}</p>
+          <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap xs:items-center sm:mt-10">
             <SeguirInstagram className="justify-center" />
             <a href="#videos" className="boton-secundario justify-center border-blanco/35 py-[0.9rem] text-[0.8125rem] font-bold">
               {t.portada.verVideos(videos.length)}
@@ -54,7 +54,7 @@ export default async function Inicio() {
         </div>
 
         {ultimo && (
-          <div className="group entra entra-2 relative mx-auto aspect-square w-full max-w-[44rem] sm:aspect-[4/5] lg:max-w-[min(44rem,66svh)]">
+          <div className="group relative mx-auto aspect-square w-full max-w-[44rem] sm:aspect-[4/5] lg:max-w-[min(44rem,66svh)]">
             {videos.slice(0, 3).map((v, i) => (
               <Link
                 key={v.id}
@@ -74,7 +74,7 @@ export default async function Inicio() {
         )}
       </section>
 
-      <section id="videos" aria-labelledby="titulo-videos" className="marco scroll-mt-24">
+      <section id="videos" aria-labelledby="titulo-videos" className="marco">
         <Buscador videos={tarjetas} indice={ruta(idioma, "/indice.json")} correo={SITIO.correo} idioma={idioma} textos={t.buscador} />
       </section>
     </>

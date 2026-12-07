@@ -43,7 +43,8 @@ const nextConfig: NextConfig = {
   experimental: { inlineCss: true, globalNotFound: true },
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 828, 1080, 1440],
+    // Las portadas originales miden 720 px de ancho: un candidato mayor sería el mismo fichero con otro nombre.
+    deviceSizes: [640, 720],
     imageSizes: [192, 256, 384],
     qualities: [70],
     minimumCacheTTL: 2678400,

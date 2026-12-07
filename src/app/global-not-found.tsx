@@ -20,7 +20,7 @@ export default function NoEncontradoGlobal() {
   const t = TEXTOS[IDIOMA_ORIGINAL].noEncontrado;
   return (
     <html lang={IDIOMA_ORIGINAL} className={`${arimo.variable} h-full antialiased`}>
-      <body className="grano flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col">
         <header className="cabecera marco flex items-center justify-between gap-6 pb-3 sm:pb-5 sm:pt-5">
           <a href={ruta(IDIOMA_ORIGINAL)} className="inline-block" aria-label={TEXTOS[IDIOMA_ORIGINAL].inicio}>
             <span className="inline-block">
