@@ -256,7 +256,7 @@ noDicho:
 preguntasAbiertas:
   - "¿Cuál era tu Pont Aeri: Terrassa, Manresa, Traiguera o Vallgorguina?"
   - "¿Qué fue de la escalera de avión? Si lo sabes, o guardas una foto de ella dentro de la sala, ayuda a contar mejor su historia."
-relacionados: [nitsa, coliseum, florida, barraca2, family]
+relacionados: [berlinmakina, nitsa, coliseum, florida, barraca2, family]
 cuentas:
   - { red: instagram, usuario: pontaeri_oficial, nombre: "Pont Aeri" }
   - { red: instagram, usuario: djskudero_oficial, nombre: "DJ Skudero" }
