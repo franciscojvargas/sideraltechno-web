@@ -10,6 +10,7 @@ try {
     const avisos: string[] = [];
     if (v.cifras.length === 0) avisos.push("sin cifras");
     if (v.estado === "publicado" && !v.instagram) avisos.push("sin reel de Instagram");
+    if (!v.tipo) avisos.push("sin «tipo»: no saldrá en ningún tema del índice");
     const palabras = v.cuerpoPlano.split(" ").length;
     if (palabras > 180) avisos.push(`texto largo (${palabras} palabras; mejor entre 90 y 140)`);
     if (v.resumen.length > 160) avisos.push(`resumen de ${v.resumen.length} caracteres: Google corta hacia los 160`);

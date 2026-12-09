@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { Markdown } from "@/components/Markdown";
+import { Pagina } from "@/components/Pagina";
 import { ListaFuentes } from "@/components/Fuentes";
 import { Cuadricula } from "@/components/Cuadricula";
 import { IconoInstagram, SeguirInstagram } from "@/components/Redes";
@@ -12,6 +14,7 @@ import { idiomaActual, idiomaDesconocido } from "@/lib/idioma-actual";
 import { IDIOMAS, IDIOMA_ORIGINAL, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
 import { MOSTRAR_BORRADORES, SITIO, mailto, jsonLd } from "@/lib/sitio";
 import { TEXTOS } from "@/lib/textos";
+import { A_FICHA, A_PORTADA, COMPARTE, portada as nombrePortada } from "@/lib/transiciones";
 
 function visibles() {
   return MOSTRAR_BORRADORES ? todosLosVideos() : videosPublicados();
@@ -126,124 +129,132 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
     ],
   };
 
+  // La portada de la tarjeta pulsada se convierte en esta (transiciones.ts). Es la imagen LCP: nunca se anima al cargar.
   const portada = (
-    <Image src={`/portadas/${v.id}.webp`} alt={v.titulo} lang={langContenido} width={720} height={1280} loading="eager" fetchPriority="high" quality={70} sizes="(min-width: 1024px) 26rem, 90vw" className="aspect-[9/16] h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+    <ViewTransition name={nombrePortada(v.id)} share={COMPARTE} default="none">
+      <span className="block overflow-hidden">
+        <Image src={`/portadas/${v.id}.webp`} alt={v.titulo} lang={langContenido} width={720} height={1280} loading="eager" fetchPriority="high" quality={70} sizes="(min-width: 1024px) 26rem, 90vw" className="aspect-[9/16] h-auto w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+      </span>
+    </ViewTransition>
   );
 
   return (
-    <article className="marco">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(datos) }} />
+    <Pagina>
+      <article className="marco">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(datos) }} />
 
-      <nav aria-label={t.migas} className="etiqueta pb-8 pt-6 sm:pb-10 sm:pt-4">
-        <Link href={ruta(idioma)} className="enlace">{t.videos}</Link>
-        <span className="px-2 text-gris-2">/</span>
-        <span className="text-blanco/80" lang={langContenido}>{v.serie ?? v.titulo}</span>
-      </nav>
+        <nav aria-label={t.migas} className="etiqueta pb-8 pt-6 sm:pb-10 sm:pt-4">
+          <Link href={ruta(idioma)} transitionTypes={A_PORTADA} className="enlace">{t.videos}</Link>
+          <span className="px-2 text-gris-2">/</span>
+          <span className="text-blanco/80" lang={langContenido}>{v.serie ?? v.titulo}</span>
+        </nav>
 
-      <div className="grid gap-10 sm:gap-12 lg:grid-cols-[minmax(17rem,26rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-0 xl:gap-x-28">
-        <header className="min-w-0 lg:col-start-2 lg:row-start-1">
-          <p className="etiqueta flex flex-wrap gap-x-5 gap-y-2 tabular-nums">
-            {v.serie && <span lang={langContenido}>{v.serie}</span>}
-            {v.publicado && <time dateTime={fechaISO(v.publicado)}>{fechaLarga(v.publicado, idioma)}</time>}
-            {v.lugar && <span lang={idioma === IDIOMA_ORIGINAL ? undefined : IDIOMA_ORIGINAL}>{[v.lugar.municipio ?? v.lugar.nombre, v.lugar.provincia].filter(Boolean).join(", ")}</span>}
-            {v.estado === "borrador" && <span className="text-blanco/60">{t.borrador}</span>}
-          </p>
-          <h1 className="titular mt-5 max-w-5xl text-[clamp(2.1rem,4.6vw,5.25rem)]" lang={langContenido}>{v.titulo}</h1>
-          <span className="regla mt-7" />
-          <p className="mt-7 max-w-3xl text-lg leading-relaxed text-blanco/90 sm:mt-8 sm:text-xl" lang={langContenido}>{v.resumen}</p>
-        </header>
-
-        <div className="mx-auto w-full max-w-[20rem] sm:max-w-[24rem] lg:sticky lg:top-28 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:max-w-none lg:self-start">
-          {ig ? (
-            <a href={ig} target="_blank" rel="noopener noreferrer" className="group relative block overflow-hidden rounded-sm bg-carbon-2" aria-label={t.verTitulo(v.titulo)}>
-              {portada}
-              <span className="absolute bottom-5 right-5 flex h-16 w-16 items-center justify-center rounded-full bg-blanco text-carbon shadow-2xl shadow-black/60 transition-transform duration-300 group-hover:scale-110">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="ml-1 h-7 w-7" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z" /></svg>
-              </span>
-            </a>
-          ) : (
-            <div className="overflow-hidden rounded-sm">{portada}</div>
-          )}
-          {ig && (
-            <a href={ig} target="_blank" rel="noopener noreferrer" className="boton mt-4 w-full justify-center">
-              <IconoInstagram /> {t.verInstagram}
-            </a>
-          )}
-          {tt && <p className="mt-3 text-center text-xs text-gris">{t.tambienEn} <a href={tt} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-blanco">TikTok</a></p>}
-        </div>
-
-        <div className="min-w-0 lg:col-start-2 lg:row-start-2" lang={langContenido}>
-          <div className="lg:mt-10">
-            <Markdown texto={v.cuerpo} />
-          </div>
-
-          {v.cifras.length > 0 && (
-            <section aria-label={t.cifras} className="mt-14">
-              {/* El dato se mide con su caja (cqi): las palabras largas caben en columnas estrechas sin partirse. */}
-              <ol className={`grid overflow-hidden rounded-sm border-l border-t border-linea ${columnasCifras(v.cifras.length)}`}>
-                {v.cifras.map((c, i) => (
-                  <li key={i} className="@container border-b border-r border-linea p-5 transition-colors duration-300 hover:bg-carbon-2 sm:p-6">
-                    <p className="titular text-[clamp(1.4rem,16cqi,2.6rem)] hyphens-auto break-words">{c.dato}</p>
-                    <p className="mt-3 text-sm leading-relaxed text-blanco/85">{c.texto}</p>
-                    <p className="mt-3 text-xs text-gris-2" lang={idioma}>
-                      {c.fuentes.length > 1 ? t.fuentes : t.fuente}{" "}
-                      {[...c.fuentes].sort((a, b) => (fuentesPorClave.get(a) ?? 0) - (fuentesPorClave.get(b) ?? 0)).map((k, j) => (
-                        <a key={k} href={`#fuentes-${k}`} className="tabular-nums underline decoration-gris-2 underline-offset-4 hover:text-blanco">
-                          {j > 0 && ", "}
-                          {String(fuentesPorClave.get(k)).padStart(2, "0")}
-                        </a>
-                      ))}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {v.correcciones.length > 0 && (
-            <section aria-labelledby="correcciones" className="mt-14 border-l-2 border-rojo pl-5">
-              <h2 className="etiqueta mb-4" id="correcciones" lang={idioma}>{t.corregimos}</h2>
-              <ul className="space-y-5 text-sm leading-relaxed">
-                {v.correcciones.map((c, i) => (
-                  <li key={i}>
-                    <p className="text-gris-2" lang={idioma}>{fechaLarga(c.fecha, idioma)}</p>
-                    <p className="mt-1"><span className="text-gris" lang={idioma}>{t.deciamos}</span>{c.error}</p>
-                    <p><span className="text-gris" lang={idioma}>{t.correcto}</span>{c.correccion}</p>
-                    {c.video && c.video !== v.id && <p className="mt-1" lang={idioma}><Link href={ruta(idioma, `/videos/${c.video}`)} className="underline decoration-gris-2 underline-offset-4">{t.verCorreccion}</Link></p>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <div className="mt-14 flex max-w-3xl flex-col gap-5 rounded-sm border border-linea p-6 sm:flex-row sm:items-center sm:justify-between" lang={idioma}>
-            <p className="titular text-lg">{t.masHistorias}</p>
-            <SeguirInstagram />
-          </div>
-
-          <section aria-labelledby="fuentes" className="mt-16">
-            <h2 className="etiqueta mb-6" id="fuentes" lang={idioma}>{t.fuentes}</h2>
-            <ListaFuentes fuentes={v.fuentes} idioma={idioma} />
-            <ul className="mt-6 space-y-1 text-xs leading-relaxed text-gris-2">
-              {creditos.map((c, i) => <li key={i}>{c}</li>)}
-            </ul>
-            <p className="mt-6 text-sm text-gris" lang={idioma}>
-              {t.datoMal}{" "}
-              <a href={mailto(`${t.asuntoCorreccion}: ${v.titulo}`)} className="text-blanco underline decoration-gris-2 underline-offset-4 hover:decoration-rojo">{TEXTOS[idioma].escribenos}</a>.
+        <div className="grid gap-10 sm:gap-12 lg:grid-cols-[minmax(17rem,26rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-0 xl:gap-x-28">
+          <header className="min-w-0 lg:col-start-2 lg:row-start-1">
+            <p className="etiqueta flex flex-wrap gap-x-5 gap-y-2 tabular-nums">
+              {v.serie && <span lang={langContenido}>{v.serie}</span>}
+              {v.publicado && <time dateTime={fechaISO(v.publicado)}>{fechaLarga(v.publicado, idioma)}</time>}
+              {v.lugar && <span lang={idioma === IDIOMA_ORIGINAL ? undefined : IDIOMA_ORIGINAL}>{[v.lugar.municipio ?? v.lugar.nombre, v.lugar.provincia].filter(Boolean).join(", ")}</span>}
+              {v.estado === "borrador" && <span className="text-blanco/60">{t.borrador}</span>}
             </p>
-          </section>
-        </div>
-      </div>
+            <h1 className="titular mt-5 max-w-5xl text-[clamp(2.1rem,4.6vw,5.25rem)]" lang={langContenido}>{v.titulo}</h1>
+            <span className="regla mt-7" />
+            <p className="mt-7 max-w-3xl text-lg leading-relaxed text-blanco/90 sm:mt-8 sm:text-xl" lang={langContenido}>{v.resumen}</p>
+          </header>
 
-      {mas.length > 0 && (
-        <section aria-labelledby="mas" className="mt-20 sm:mt-28">
-          <div className="mb-8 flex items-end justify-between gap-6 border-t border-linea pt-8">
-            <h2 id="mas" className="etiqueta">{t.masVideos}</h2>
-            <Link href={`${ruta(idioma)}#videos`} className="etiqueta enlace text-blanco/80">{t.verTodos}</Link>
+          <div className="mx-auto w-full max-w-[20rem] sm:max-w-[24rem] lg:sticky lg:top-28 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:max-w-none lg:self-start">
+            {ig ? (
+              <a href={ig} target="_blank" rel="noopener noreferrer" className="group relative block overflow-hidden rounded-sm bg-carbon-2" aria-label={t.verTitulo(v.titulo)}>
+                {portada}
+                <span className="absolute bottom-5 right-5 flex h-16 w-16 items-center justify-center rounded-full bg-blanco text-carbon shadow-2xl shadow-black/60 transition-transform duration-300 group-hover:scale-110">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="ml-1 h-7 w-7" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z" /></svg>
+                </span>
+              </a>
+            ) : (
+              <div className="overflow-hidden rounded-sm">{portada}</div>
+            )}
+            {ig && (
+              <a href={ig} target="_blank" rel="noopener noreferrer" className="boton mt-4 w-full justify-center">
+                <IconoInstagram /> {t.verInstagram}
+              </a>
+            )}
+            {tt && <p className="mt-3 text-center text-xs text-gris">{t.tambienEn} <a href={tt} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-blanco">TikTok</a></p>}
           </div>
-          <Cuadricula videos={mas} idioma={idioma} borrador={TEXTOS[idioma].buscador.borrador} />
-        </section>
-      )}
-    </article>
+
+          <div className="min-w-0 lg:col-start-2 lg:row-start-2" lang={langContenido}>
+            <div className="lg:mt-10">
+              <Markdown texto={v.cuerpo} />
+            </div>
+
+            {v.cifras.length > 0 && (
+              <section aria-label={t.cifras} className="mt-14">
+                {/* El dato se mide con su caja (cqi): las palabras largas caben en columnas estrechas sin partirse. */}
+                <ol className={`grid overflow-hidden rounded-sm border-l border-t border-linea ${columnasCifras(v.cifras.length)}`}>
+                  {v.cifras.map((c, i) => (
+                    <li key={i} className="@container border-b border-r border-linea p-5 transition-colors duration-300 hover:bg-carbon-2 sm:p-6">
+                      <p className="titular text-[clamp(1.4rem,16cqi,2.6rem)] hyphens-auto break-words">{c.dato}</p>
+                      <p className="mt-3 text-sm leading-relaxed text-blanco/85">{c.texto}</p>
+                      <p className="mt-3 text-xs text-gris-2" lang={idioma}>
+                        {c.fuentes.length > 1 ? t.fuentes : t.fuente}{" "}
+                        {[...c.fuentes].sort((a, b) => (fuentesPorClave.get(a) ?? 0) - (fuentesPorClave.get(b) ?? 0)).map((k, j) => (
+                          <a key={k} href={`#fuentes-${k}`} className="tabular-nums underline decoration-gris-2 underline-offset-4 hover:text-blanco">
+                            {j > 0 && ", "}
+                            {String(fuentesPorClave.get(k)).padStart(2, "0")}
+                          </a>
+                        ))}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {v.correcciones.length > 0 && (
+              <section aria-labelledby="correcciones" className="mt-14 border-l-2 border-rojo pl-5">
+                <h2 className="etiqueta mb-4" id="correcciones" lang={idioma}>{t.corregimos}</h2>
+                <ul className="space-y-5 text-sm leading-relaxed">
+                  {v.correcciones.map((c, i) => (
+                    <li key={i}>
+                      <p className="text-gris-2" lang={idioma}>{fechaLarga(c.fecha, idioma)}</p>
+                      <p className="mt-1"><span className="text-gris" lang={idioma}>{t.deciamos}</span>{c.error}</p>
+                      <p><span className="text-gris" lang={idioma}>{t.correcto}</span>{c.correccion}</p>
+                      {c.video && c.video !== v.id && <p className="mt-1" lang={idioma}><Link href={ruta(idioma, `/videos/${c.video}`)} transitionTypes={A_FICHA} className="underline decoration-gris-2 underline-offset-4">{t.verCorreccion}</Link></p>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <div className="mt-14 flex max-w-3xl flex-col gap-5 rounded-sm border border-linea p-6 sm:flex-row sm:items-center sm:justify-between" lang={idioma}>
+              <p className="titular text-lg">{t.masHistorias}</p>
+              <SeguirInstagram />
+            </div>
+
+            <section aria-labelledby="fuentes" className="mt-16">
+              <h2 className="etiqueta mb-6" id="fuentes" lang={idioma}>{t.fuentes}</h2>
+              <ListaFuentes fuentes={v.fuentes} idioma={idioma} />
+              <ul className="mt-6 space-y-1 text-xs leading-relaxed text-gris-2">
+                {creditos.map((c, i) => <li key={i}>{c}</li>)}
+              </ul>
+              <p className="mt-6 text-sm text-gris" lang={idioma}>
+                {t.datoMal}{" "}
+                <a href={mailto(`${t.asuntoCorreccion}: ${v.titulo}`)} className="text-blanco underline decoration-gris-2 underline-offset-4 hover:decoration-rojo">{TEXTOS[idioma].escribenos}</a>.
+              </p>
+            </section>
+          </div>
+        </div>
+
+        {mas.length > 0 && (
+          <section aria-labelledby="mas" className="mt-20 sm:mt-28">
+            <div className="mb-8 flex items-end justify-between gap-6 border-t border-linea pt-8">
+              <h2 id="mas" className="etiqueta">{t.masVideos}</h2>
+              <Link href={`${ruta(idioma)}#videos`} transitionTypes={A_PORTADA} className="etiqueta enlace text-blanco/80">{t.verTodos}</Link>
+            </div>
+            {/* Sin nombres de transición: la ficha ya lleva el de su portada y uno repetido en la página siguiente la anularía. */}
+            <Cuadricula tarjetas={mas} idioma={idioma} borrador={TEXTOS[idioma].buscador.borrador} />
+          </section>
+        )}
+      </article>
+    </Pagina>
   );
 }

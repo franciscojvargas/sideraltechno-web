@@ -1,8 +1,7 @@
 import { z } from "zod";
+import { TIPOS_VIDEO } from "./tipos.ts";
 
 const TIPOS_FUENTE = ["oficial", "prensa", "academico", "libro", "web", "enciclopedia", "mapa", "archivo", "comentarios", "entrevista"] as const;
-
-const TIPOS_VIDEO = ["club", "festival", "escena", "cultura", "dj", "artista", "correccion", "homenaje"] as const;
 
 // YAML convierte «2019» en número y «2019-10-24» en fecha: se normaliza todo a texto.
 const fecha = z

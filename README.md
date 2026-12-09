@@ -31,6 +31,14 @@ tests/            pruebas del contenido y del repositorio
 
 El esquema de `src/lib/schema.ts` valida cada ficha al compilar: una cifra sin fuente o una fecha mal escrita impiden publicar.
 
+### El índice
+
+La portada lleva en su HTML solo los 24 vídeos más recientes, así que pesa lo mismo con 50 vídeos que con 500.
+«Ver más», los temas (el campo `tipo` de cada ficha), el orden y el buscador trabajan en el navegador con dos ficheros estáticos
+que solo descarga quien los usa: `/catalogo.json` (las tarjetas) y `/indice.json` (el texto de cada ficha, para buscar).
+Los filtros quedan en la URL (`/?tema=club&orden=antiguos`), así que se pueden compartir.
+Sin JavaScript, «Ver más» lleva a `/pagina/2`, `/pagina/3`…, páginas estáticas con su paginación.
+
 ### Idiomas
 
 La web se lee entera en español (`/`) y en inglés (`/en`): interfaz, fichas, metadatos, imágenes para redes y canal RSS (`/feed.xml` y `/en/feed.xml`).

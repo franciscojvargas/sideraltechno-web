@@ -2,13 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { arimo } from "@/lib/fuente";
 import { Analytics } from "@vercel/analytics/next";
 import { Cabecera } from "@/components/Cabecera";
-import { Pie } from "@/components/Pie";
 import { idiomaActual } from "@/lib/idioma-actual";
 import { IDIOMAS, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
 import { SITIO } from "@/lib/sitio";
 import { TEXTOS } from "@/lib/textos";
 import "../globals.css";
-
 
 export const ensureStatic = "navigation";
 
@@ -53,10 +51,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {TEXTOS[idioma].saltar}
         </a>
         <Cabecera />
-        <main id="contenido" className="flex-1">
-          {children}
-        </main>
-        <Pie />
+        {/* Cada página pinta su <main> y el pie (Pagina): así entran y salen con ella en las transiciones. */}
+        {children}
         {process.env.VERCEL && <Analytics />}
       </body>
     </html>

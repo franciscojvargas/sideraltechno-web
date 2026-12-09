@@ -3,6 +3,8 @@ import { IDIOMAS as idiomas, IDIOMA_ORIGINAL as original } from "./src/lib/idiom
 
 const desarrollo = process.env.NODE_ENV === "development";
 const ID = "[a-z0-9]+";
+// Páginas del índice: /pagina/2, /pagina/3… (la 1 es la portada).
+const N = "[1-9]\\d{0,3}";
 
 const csp = [
   "default-src 'self'",
@@ -68,6 +70,10 @@ const nextConfig: NextConfig = {
       { source: `/${original}/og.png`, destination: "/og.png", permanent: true },
       { source: `/${original}/feed.xml`, destination: "/feed.xml", permanent: true },
       { source: `/${original}/indice.json`, destination: "/indice.json", permanent: true },
+      { source: `/${original}/catalogo.json`, destination: "/catalogo.json", permanent: true },
+      { source: "/pagina/1", destination: "/", permanent: true },
+      { source: `/${original}/pagina/:n(${N})`, destination: "/pagina/:n", permanent: true },
+      ...otros.map((i) => ({ source: `/${i}/pagina/1`, destination: `/${i}`, permanent: true })),
       { source: `/${original}/videos/:id(${ID})/og.png`, destination: "/videos/:id/og.png", permanent: true },
       // Las imágenes sociales cambiaron de nombre: las vistas previas ya guardadas siguen funcionando.
       { source: "/opengraph-image", destination: "/og.png", permanent: true },
@@ -81,6 +87,8 @@ const nextConfig: NextConfig = {
         { source: "/og.png", destination: `/${original}/og.png` },
         { source: "/feed.xml", destination: `/${original}/feed.xml` },
         { source: "/indice.json", destination: `/${original}/indice.json` },
+        { source: "/catalogo.json", destination: `/${original}/catalogo.json` },
+        { source: `/pagina/:n(${N})`, destination: `/${original}/pagina/:n` },
         { source: `/videos/:id(${ID})`, destination: `/${original}/videos/:id` },
         { source: `/videos/:id(${ID})/og.png`, destination: `/${original}/videos/:id/og.png` },
       ],
@@ -91,8 +99,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: seguridad },
       { source: "/portadas/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
-      // El índice del buscador es para la propia web, no para los resultados de Google.
-      ...["/indice.json", ...idiomas.map((i) => `/${i}/indice.json`)].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
+      // El índice del buscador y el catálogo son para la propia web, no para los resultados de Google.
+      ...["/indice.json", "/catalogo.json", ...idiomas.flatMap((i) => [`/${i}/indice.json`, `/${i}/catalogo.json`])].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
       // Imágenes públicas: los lectores RSS y las vistas previas de otras webs deben poder mostrarlas.
       ...["/portadas/:path*", ...sociales].map((source) => ({ source, headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] })),
     ];

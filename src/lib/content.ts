@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import type { Tarjeta } from "./catalogo.ts";
 import { type Idioma, IDIOMA_ORIGINAL } from "./idiomas.ts";
 import { VideoFrontmatterSchema, type Video, type VideoFrontmatter } from "./schema.ts";
 
@@ -112,10 +113,17 @@ export function urlTiktok(v: Video): string | undefined {
   return v.tiktok ? `https://www.tiktok.com/@sideraltechno/video/${v.tiktok}` : undefined;
 }
 
-/** Lo que necesita una tarjeta de la cuadrícula; lang solo si la ficha no está en el idioma de la página. */
-export function tarjeta(v: Video, idioma: Idioma) {
+/** Lo que necesita una tarjeta de la rejilla (y el buscador para filtrarla). Sin campos vacíos: viaja en el catálogo JSON. */
+export function tarjeta(v: Video, idioma: Idioma): Tarjeta {
   const t = enIdioma(v, idioma);
-  return { id: t.id, serie: t.serie, titulo: t.titulo, estado: t.estado, lang: t.idiomaFicha === idioma ? undefined : t.idiomaFicha };
+  return {
+    id: t.id,
+    titulo: t.titulo,
+    ...(t.serie && { serie: t.serie }),
+    ...(t.tipo && { tipo: t.tipo }),
+    ...(t.estado === "borrador" && { borrador: true as const }),
+    ...(t.idiomaFicha !== idioma && { lang: t.idiomaFicha }),
+  };
 }
 
 /** La ficha tal como se lee en un idioma. Sin traducción (solo en borradores) queda el original, marcado con su idioma. */

@@ -13,7 +13,8 @@ const BASE = "scripts/tamanos-base.json";
 const KIB = 1024;
 const TOPE = {
   portada: { gzip: 40 * KIB, brotli: 22 * KIB },
-  css: 40_000,
+  // La portada lleva además los estilos del índice (src/app/[lang]/indice.css), unos 4 KB.
+  css: 44_000,
   ficha: 35 * KIB,
   crecimiento: 0.5 * KIB,
 };
