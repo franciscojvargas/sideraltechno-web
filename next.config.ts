@@ -83,9 +83,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       afterFiles: [
-        // En Vercel, las peticiones RSC de la raíz llegan como /index.rsc y /index.segments/…: la regla de "/" no las lleva a su
-        // carga y servía el HTML de /es (la navegación a la portada se volvía una recarga) o el árbol genérico de /[lang].
-        { source: "/index.rsc", destination: `/${original}.rsc` },
+        // En Vercel, la precarga por segmentos de la raíz llega como /index.segments/… y la regla de "/" no la alcanza: caía en el
+        // árbol genérico de /[lang] (31 KB) y, al pulsar un enlace a la portada, Next recargaba la página entera.
         { source: "/index.segments/:segmento*", destination: `/${original}.segments/:segmento*` },
         { source: "/", destination: `/${original}` },
         { source: "/og.png", destination: `/${original}/og.png` },
