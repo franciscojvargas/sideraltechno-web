@@ -223,23 +223,23 @@ en:
     otros:
       - "The 3D cliff follows the real relief of Saltacaballo. The loading bay, the club and the open air are a drawing, not to scale."
   cuerpo: |
-    ZUL is a techno club at the top of the Saltacaballo cliff, in Castro Urdiales (Cantabria), above the Cantabrian Sea and next to exit 143 of the A-8.
+    ZUL is a techno club at the top of the Saltacaballo cliff, in Castro Urdiales (Cantabria), next to exit 143 of the A-8.
 
-    Long before techno, iron was loaded on that cliff. According to the blog “La minería en Castro Urdiales”, the Saltacaballo ore loading bay opened in January 1888, hanging over the sea. It was the first of its kind on the Cantabrian coast and the model for the ones that came after. It stood until 1977.
+    Long before techno, iron was loaded on that cliff. According to the blog “La minería en Castro Urdiales”, the Saltacaballo ore loading bay opened in January 1888, hanging over the sea. It was the first of its kind on the Cantabrian coast. It stood until 1977.
 
-    ZUL was born in 2008. The club tells it like this: “In 2008 an impossible club was born”, with a low ceiling, thundering sound and hardly any light. According to Stageodyssey, it began as an after-party that opened only on Sundays. To get up there, the club ran its own coaches from Bilbao, Vitoria, Pamplona, Logroño or Burgos.
+    ZUL was born in 2008. The club tells it like this: “In 2008 an impossible club was born”, with a low ceiling, thundering sound and hardly any light. To get up there, the club ran its own coaches from Bilbao, Vitoria, Pamplona, Logroño or Burgos.
 
-    Carlos Pérez, from Alfaro in La Rioja, was in the booth from the very first day. K-Style arrived around 2015, in his own words, and the residents shared the artistic direction of the club. On 27 August 2016, at Horizons Open Air, the cliff welcomed Richie Hawtin in the open air. That autumn, on 15 October, Jeff Mills opened the season.
+    Carlos Pérez, from Alfaro in La Rioja, was in the booth from the very first day. On 27 August 2016, at Horizons Open Air, the cliff welcomed Richie Hawtin in the open air. That autumn, on 15 October, Jeff Mills opened the season.
 
-    According to the club, its open airs conquered the summer without losing its dark essence. Every July it celebrated its birthday, and it went on to turn 17. As the club itself puts it, ZUL is much more than four walls.
+    Every July, ZUL celebrated its birthday, and it went on to turn 17. As the club itself puts it, it is much more than four walls.
 ---
 
-ZUL es un club de techno en lo alto del acantilado de Saltacaballo, en Castro Urdiales (Cantabria), sobre el Cantábrico y junto a la salida 143 de la A-8.
+ZUL es un club de techno en lo alto del acantilado de Saltacaballo, en Castro Urdiales (Cantabria), junto a la salida 143 de la A-8.
 
-Mucho antes del techno, en ese acantilado se cargaba hierro. Según el blog «La minería en Castro Urdiales», en enero de 1888 se inauguró el cargadero de Saltacaballo, colgado sobre el mar. Fue el primero de su tipo en la costa cantábrica y el modelo de los que vinieron después. Estuvo en pie hasta 1977.
+Mucho antes del techno, en ese acantilado se cargaba hierro. Según el blog «La minería en Castro Urdiales», en enero de 1888 se inauguró el cargadero de Saltacaballo, colgado sobre el mar. Fue el primero de su tipo en la costa cantábrica. Estuvo en pie hasta 1977.
 
-En 2008 nació ZUL. El propio club lo cuenta así: «En 2008 nacía un club imposible», con techo bajo, sonido atronador y apenas luz. Según Stageodyssey, empezó como un after que abría solo los domingos. Para subir, el club ponía autobuses propios desde Bilbao, Vitoria, Pamplona, Logroño o Burgos.
+En 2008 nació ZUL. El propio club lo cuenta así: «En 2008 nacía un club imposible», con techo bajo, sonido atronador y apenas luz. Para subir, el club ponía autobuses propios desde Bilbao, Vitoria, Pamplona, Logroño o Burgos.
 
-En la cabina estuvo desde el primer día Carlos Pérez, un riojano de Alfaro. Hacia 2015, según cuenta él mismo, llegó K-Style, y la dirección artística la llevaban entre los residentes. El 27 de agosto de 2016, en el Horizons Open Air, el acantilado recibió al aire libre a Richie Hawtin. Ese otoño, el 15 de octubre, Jeff Mills abrió la temporada.
+En la cabina estuvo desde el primer día Carlos Pérez, un riojano de Alfaro. El 27 de agosto de 2016, en el Horizons Open Air, el acantilado recibió al aire libre a Richie Hawtin. Ese otoño, el 15 de octubre, Jeff Mills abrió la temporada.
 
-Según el club, con los open air conquistó el verano sin perder su esencia oscura. Cada julio celebraba su cumpleaños, y llegó a cumplir 17. Como dice el propio club, ZUL es mucho más que cuatro paredes.
+Cada julio, ZUL celebraba su cumpleaños, y llegó a cumplir 17. Como dice el propio club, es mucho más que cuatro paredes.

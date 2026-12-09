@@ -200,19 +200,19 @@ en:
     otros:
       - "The 3D barraca follows the measurements of the project. The marquees, the rooms and the Circo are a drawing, not to scale."
   cuerpo: |
-    Barraca is a nightclub in Les Palmeres, in Sueca, a few metres from the beach. Faro de Cullera calls it “the queen Barraca”. Its story begins in a real Valencian barraca: a humble building with a roof of reed and straw and a cross on top, according to Sueca's municipal archive.
+    Barraca is a nightclub in Les Palmeres, in Sueca. Faro de Cullera calls it “the queen Barraca”. Its story begins in a real Valencian barraca: a building with a roof of reed and straw and a cross on top, according to Sueca's municipal archive.
 
-    The archive holds the project. Albert Piron, a Belgian living in Cullera, wanted to build a typical Valencian barraca there, with a restaurant and a function hall. In his words, “for tourism”. The dance floor was open-air, with a stage for the band. According to the archive, the success of the place led to one extension after another, and in the seventies even weddings were held there.
+    Albert Piron, a Belgian living in Cullera, wanted to build a typical Valencian barraca there. In his words, “for tourism”. According to the archive, the success of the place led to one extension after another, and in the seventies even weddings were held there.
 
-    Around 1980, after Juan Santamaría, Carlos Simó arrived in the booth. According to Valencia Bonita and Luis Costa, disco gave way to punk, new wave and early electronic music. Punks, mods and new romantics shared the dance floor: according to Faro de Cullera, “nobody is judged by their appearance”. Its regulars earned a name, the barraqueros. And its director, Vicente Pizcueta, explained the origin of what came next: “The Ruta Destroy is a poster we made at Barraca, Heaven and Zona.”
+    Around 1980, Carlos Simó arrived in the booth. According to Valencia Bonita and Luis Costa, disco gave way to punk, new wave and early electronic music. And its director, Vicente Pizcueta, explained the origin of what came next: “The Ruta Destroy is a poster we made at Barraca, Heaven and Zona.”
 
-    To fit so many people in, marquees and new rooms gradually covered the original building. The largest is the Circo, with its famous little horse. Richie Hawtin, Laurent Garnier and Ricardo Villalobos have played in its booth. The Barraca dance floor, the first one, is the one that gives the club its name. Over half a century later, it is still open.
+    Marquees and new rooms gradually covered the original building. The Barraca dance floor, the first one, is the one that gives the club its name. Over half a century later, it is still open.
 ---
 
-Barraca es una discoteca de Les Palmeres, en Sueca, a escasos metros de la playa. Faro de Cullera la llama «la reina Barraca». Su historia empieza en una barraca valenciana de verdad: un edificio humilde, con tejado de cañizo y paja y una cruz en lo alto, según el archivo municipal de Sueca.
+Barraca es una discoteca de Les Palmeres, en Sueca. Faro de Cullera la llama «la reina Barraca». Su historia empieza en una barraca valenciana de verdad: un edificio con tejado de cañizo y paja y una cruz en lo alto, según el archivo municipal de Sueca.
 
-El archivo guarda el proyecto. Albert Piron, un belga vecino de Cullera, quería levantar allí una barraca típica valenciana, con restaurante y sala de fiestas. En sus palabras, «para el turismo». La pista de baile era al aire libre, con un tablado para la orquesta. Según el archivo, el éxito del local llevó a ampliarlo una y otra vez, y en los años setenta allí se celebraban hasta bodas.
+Albert Piron, un belga vecino de Cullera, quería levantar allí una barraca típica valenciana. En sus palabras, «para el turismo». Según el archivo, el éxito del local llevó a ampliarlo una y otra vez, y en los años setenta allí se celebraban hasta bodas.
 
-Hacia 1980, tras Juan Santamaría, llegó a la cabina Carlos Simó. Según Valencia Bonita y Luis Costa, la música disco dejó paso al punk, la new wave y la primera electrónica. Punks, mods y new romantics compartían pista: según Faro de Cullera, «nadie es juzgado por su apariencia». Sus fieles se ganaron un nombre, los barraqueros. Y su director, Vicente Pizcueta, explicó el origen de lo que vino después: «La Ruta Destroy es un póster que hicimos en Barraca, Heaven y Zona».
+Hacia 1980 llegó a la cabina Carlos Simó. Según Valencia Bonita y Luis Costa, la música disco dejó paso al punk, la new wave y la primera electrónica. Y su director, Vicente Pizcueta, explicó el origen de lo que vino después: «La Ruta Destroy es un póster que hicimos en Barraca, Heaven y Zona».
 
-Para que cupiera tanta gente, carpas y salas nuevas fueron tapando el edificio original. La mayor es el Circo, con su famoso caballito. Por su cabina han pasado Richie Hawtin, Laurent Garnier o Ricardo Villalobos. La pista Barraca, la primera, es la que da nombre al club. Más de medio siglo después, sigue abierta.
+Carpas y salas nuevas fueron tapando el edificio original. La pista Barraca, la primera, es la que da nombre al club. Más de medio siglo después, sigue abierta.

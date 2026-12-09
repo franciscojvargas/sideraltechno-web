@@ -314,18 +314,18 @@ en:
     otros:
       - "The 3D background is a drawing: the island follows the real coastline and the building, the Catastro floor plans. Open-air Ku is approximate, based on photos and orthophotos of the time."
   cuerpo: |
-    Ku was an open-air nightclub in Sant Rafel de sa Creu, in Ibiza. In May 1987, Freddie Mercury and Montserrat Caballé premiered “Barcelona” there. It was for “Ibiza 92”, a television special.
+    Ku was an open-air nightclub in Sant Rafel de sa Creu, in Ibiza. In May 1987, Freddie Mercury and Montserrat Caballé premiered “Barcelona” there.
 
-    The place began as the community swimming pool of the Club San Rafael housing estate. In the late seventies it was turned into a nightclub. According to El Independiente, people danced around the pool, with a dragon-shaped slide and views of Ibiza harbour. In its golden age it was considered the best club in the world. Sven Väth brought the parties of his club, Omen, there. And in 1992, “Barcelona” was played at the opening ceremony of the Games.
+    The place began as the community swimming pool of the Club San Rafael housing estate. In the late seventies it was turned into a nightclub. According to El Independiente, people danced around the pool, with a dragon-shaped slide. In its golden age it was considered the best club in the world. And in 1992, “Barcelona” was played at the opening ceremony of the Games.
 
     In the nineties, Ku changed its name to Privilege. The pool stayed inside. According to Guinness, it was the largest nightclub in the world: it could hold up to 10,000 people. Even the toilets had a DJ.
 
     Today, in the same place, stands [UNVRS], which opened in May 2025. Its toilets hide a small club with a DJ booth, the Wild Comet. In its first year, DJ Mag readers voted it the best club in the world. In November 2026, The World's 100 Best Clubs put it first again.
 ---
 
-Ku fue una discoteca al aire libre de Sant Rafel de sa Creu, en Ibiza. En mayo de 1987, Freddie Mercury y Montserrat Caballé estrenaron allí «Barcelona». Era para «Ibiza 92», un especial de televisión.
+Ku fue una discoteca al aire libre de Sant Rafel de sa Creu, en Ibiza. En mayo de 1987, Freddie Mercury y Montserrat Caballé estrenaron allí «Barcelona».
 
-Empezó siendo la piscina comunitaria de la urbanización Club San Rafael. A finales de los setenta la convirtieron en discoteca. Según El Independiente, se bailaba alrededor de la piscina, con un tobogán con forma de dragón y vistas al puerto de Ibiza. En su época dorada la consideraban el mejor club del mundo. Sven Väth llevó allí las fiestas de su club, Omen. Y en 1992, «Barcelona» sonó en la ceremonia de apertura de los Juegos.
+Empezó siendo la piscina comunitaria de la urbanización Club San Rafael. A finales de los setenta la convirtieron en discoteca. Según El Independiente, se bailaba alrededor de la piscina, con un tobogán con forma de dragón. En su época dorada la consideraban el mejor club del mundo. Y en 1992, «Barcelona» sonó en la ceremonia de apertura de los Juegos.
 
 En los noventa, Ku pasó a llamarse Privilege. La piscina siguió dentro. Según el Guinness, fue la discoteca más grande del mundo: cabían hasta 10.000 personas. Hasta los baños tenían DJ.
 

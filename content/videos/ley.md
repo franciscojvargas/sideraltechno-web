@@ -198,13 +198,13 @@ en:
   cuerpo: |
     In 1994 the United Kingdom passed the Criminal Justice and Public Order Act. Its section 63 gave the police powers against raves. And to define them, the law said their music included sounds characterised by “a succession of repetitive beats”.
 
-    It goes back to May 1992. On Castlemorton Common, a meadow near Malvern in the west of England, tens of thousands of people gathered for a week at a free rave. The police could not stop it: occupying someone else’s land was then a civil matter. Under the new law, a gathering of 100 or more people, at night and in the open air, could be ordered to leave. The police could also seize the sound equipment and stop anyone heading there within 5 miles.
+    It goes back to May 1992. On Castlemorton Common, near Malvern in the west of England, tens of thousands of people gathered for a week at a free rave. The police could not stop it: occupying someone else’s land was then a civil matter. Under the new law, a gathering of 100 or more people, at night and in the open air, could be ordered to leave, and the police could seize the sound equipment.
 
     The scene responded. There were marches in London with “Kill the Bill” banners. And the British duo Autechre released “Flutter”, on Warp’s Anti EP, programmed so that no bar had the same beats. Section 63 is still in force: since 2004, 20 people are enough in England and Wales.
 ---
 
 En 1994 el Reino Unido aprobó la Criminal Justice and Public Order Act. Su sección 63 daba poderes a la policía contra las raves. Y para definirlas, la ley dijo que su música incluía sonidos caracterizados por «una sucesión de ritmos repetitivos».
 
-El origen está en mayo de 1992. En Castlemorton Common, un prado cerca de Malvern, en el oeste de Inglaterra, se reunieron durante una semana decenas de miles de personas en una rave gratuita. La policía no pudo pararla: ocupar un terreno ajeno era entonces un asunto civil. Con la nueva ley, una reunión de 100 o más personas, de noche y al aire libre, podía recibir la orden de irse. La policía podía además requisar el equipo de sonido y parar a quien fuera hacia allí a menos de 5 millas.
+El origen está en mayo de 1992. En Castlemorton Common, cerca de Malvern, en el oeste de Inglaterra, se reunieron durante una semana decenas de miles de personas en una rave gratuita. La policía no pudo pararla: ocupar un terreno ajeno era entonces un asunto civil. Con la nueva ley, una reunión de 100 o más personas, de noche y al aire libre, podía recibir la orden de irse, y la policía podía requisar el equipo de sonido.
 
 La escena respondió. Hubo marchas en Londres con pancartas de «Kill the Bill». Y el dúo británico Autechre publicó «Flutter», en el Anti EP de Warp, programado para que ningún compás tuviera los mismos golpes. La sección 63 sigue vigente: desde 2004, en Inglaterra y Gales bastan 20 personas.
