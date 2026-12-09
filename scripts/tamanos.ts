@@ -1,7 +1,10 @@
 // Peso de las páginas prerenderizadas tras `next build`, con gzip-9 y brotli-11.
 // Falla si el CSS en línea pasa del tope: no depende del contenido y solo crece con el diseño.
-// Avisa, sin fallar, si la portada pasa de su tope o una ficha pasa de 35 KiB o crece respecto a la línea base:
+// Avisa, sin fallar, si la portada o una ficha pasan de su tope o crecen respecto a la línea base:
 // la portada crece con cada vídeo y un aviso no debe bloquear `npm run publicar`.
+// Los topes se miden en brotli, que es lo que Vercel sirve a los navegadores (content-encoding: br). Con inlineCss, Next repite
+// el CSS en la carga RSC (limitación documentada): brotli lo comprime casi gratis, pero la ventana de 32 KB de gzip no lo alcanza
+// y gzip lo cuenta dos veces (unos 8 KiB por página). El gzip se sigue mostrando como referencia.
 // `node scripts/tamanos.ts --base` guarda la línea base en scripts/tamanos-base.json.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,10 +15,10 @@ const APP = ".next/server/app";
 const BASE = "scripts/tamanos-base.json";
 const KIB = 1024;
 const TOPE = {
-  portada: { gzip: 40 * KIB, brotli: 22 * KIB },
+  portada: 22 * KIB,
   // La portada lleva además los estilos del índice (src/app/[lang]/indice.css), unos 4 KB.
   css: 44_000,
-  ficha: 35 * KIB,
+  ficha: 24 * KIB,
   crecimiento: 0.5 * KIB,
 };
 
@@ -73,7 +76,7 @@ for (const idioma of IDIOMAS) {
   const antes = base.paginas?.[`/${idioma}`];
   const cambio = antes ? ` (antes ${kib(antes.gzip)} / ${kib(antes.brotli)})` : "";
   console.log(`Portada /${idioma}: ${kib(p.gzip)} gzip / ${kib(p.brotli)} brotli${cambio}`);
-  if (p.gzip > TOPE.portada.gzip || p.brotli > TOPE.portada.brotli) avisos.push(`la portada /${idioma} pasa del tope de ${kib(TOPE.portada.gzip)} / ${kib(TOPE.portada.brotli)}`);
+  if (p.brotli > TOPE.portada) avisos.push(`la portada /${idioma} pasa del tope de ${kib(TOPE.portada)} brotli`);
 }
 
 console.log(`CSS en línea: ${css} B${base.css ? ` (antes ${base.css} B)` : ""}`);
@@ -81,14 +84,18 @@ if (css > TOPE.css) errores.push(`el CSS en línea pasa de ${TOPE.css} B`);
 
 const fichas = Object.entries(paginas).filter(([p]) => p.includes("/videos/"));
 if (fichas.length) {
-  const gz = fichas.map(([, p]) => p.gzip).sort((a, b) => a - b);
-  const delta = fichas.map(([p, { gzip }]) => (base.paginas?.[p] ? gzip - base.paginas[p].gzip : 0));
+  const mediana = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+  const br = fichas.map(([, p]) => p.brotli);
+  const delta = fichas.map(([p, { brotli }]) => (base.paginas?.[p] ? brotli - base.paginas[p].brotli : 0));
   const media = delta.reduce((a, b) => a + b, 0) / delta.length;
-  console.log(`Fichas: ${fichas.length}, mediana ${kib(gz[Math.floor(gz.length / 2)])}, máxima ${kib(gz.at(-1) ?? 0)} gzip${base.paginas ? `; cambio medio ${(media / KIB).toFixed(2)} KiB` : ""}`);
-  for (const [p, { gzip }] of fichas) {
-    const antes = base.paginas?.[p]?.gzip;
-    if (antes !== undefined && gzip - antes > TOPE.crecimiento) avisos.push(`${p} crece ${kib(gzip - antes)} (${kib(antes)} → ${kib(gzip)})`);
-    else if (gzip > TOPE.ficha && (antes === undefined || gzip > antes)) avisos.push(`${p} pesa ${kib(gzip)}, más de ${kib(TOPE.ficha)}`);
+  console.log(
+    `Fichas: ${fichas.length}, mediana ${kib(mediana(br))}, máxima ${kib(Math.max(...br))} brotli` +
+      ` (mediana ${kib(mediana(fichas.map(([, p]) => p.gzip)))} gzip)${base.paginas ? `; cambio medio ${(media / KIB).toFixed(2)} KiB` : ""}`,
+  );
+  for (const [p, { brotli }] of fichas) {
+    const antes = base.paginas?.[p]?.brotli;
+    if (antes !== undefined && brotli - antes > TOPE.crecimiento) avisos.push(`${p} crece ${kib(brotli - antes)} brotli (${kib(antes)} → ${kib(brotli)})`);
+    else if (brotli > TOPE.ficha && (antes === undefined || brotli > antes)) avisos.push(`${p} pesa ${kib(brotli)} brotli, más de ${kib(TOPE.ficha)}`);
   }
 }
 
