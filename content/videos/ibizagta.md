@@ -267,15 +267,15 @@ en:
     otros:
       - "The 3D background is a drawing: the island follows the real coastline and DC10's farmhouse in 1999, the 1997–98 orthophoto. The radio dial and the room are illustrations. From the game, only its logo appears: no screenshots and no audio."
   cuerpo: |
-    Circoloco is an Ibiza party. It was born in 1999 at DC10, an old farmhouse next to the airport, as a free after-hours party. It opened on Mondays at six in the morning, to keep the night going. It was started by Antonio Carbonaro and a partner.
+    Circoloco is an Ibiza party. It was born in 1999 at DC10, an old farmhouse next to the airport, as a free after-hours party that opened on Mondays at six in the morning. It was started by Antonio Carbonaro and a partner.
 
-    So how does Circoloco end up in GTA? Through a friendship. According to Carbonaro and The New York Times, music brought him together with Sam Houser, co-founder of Rockstar Games, the company behind GTA. In 2018, GTA Online brought in real DJs: Solomun, Tale Of Us, Dixon and The Blessed Madonna, who have also played at Circoloco. In October 2019, in Miami, the city that inspires Vice City, the idea of a label was born. In May 2021, with clubs closed by the pandemic, Rockstar and Circoloco founded it together: Circoloco Records. The first track it released was “Lumartes”, by Seth Troxler.
+    So how does Circoloco end up in GTA? Through a friendship. According to Carbonaro and The New York Times, music brought him together with Sam Houser, co-founder of Rockstar Games, the company behind GTA. In 2018, GTA Online brought in real DJs: Solomun, Tale Of Us, Dixon and The Blessed Madonna, who have also played at Circoloco. In October 2019, in Miami, the idea of a label was born. In May 2021, with clubs closed by the pandemic, Rockstar and Circoloco founded it together: Circoloco Records.
 
-    GTA VI came out on 19 November 2026. One of its radio stations is Circoloco Records Radio. It is hosted by Seth Troxler, as DJ Seth, and Antonio Carbonaro, as DJ Antonio. That free Ibiza party ended up playing in the game.
+    GTA VI came out on 19 November 2026. One of its radio stations is Circoloco Records Radio, hosted by Seth Troxler, as DJ Seth, and Antonio Carbonaro, as DJ Antonio. That free Ibiza party ended up playing in the game.
 ---
 
-Circoloco es una fiesta de Ibiza. Nació en 1999 en DC10, una antigua finca junto al aeropuerto, como un after gratis. Abría los lunes a las seis de la mañana, para seguir la noche. La montaron Antonio Carbonaro y un socio.
+Circoloco es una fiesta de Ibiza. Nació en 1999 en DC10, una antigua finca junto al aeropuerto, como un after gratis que abría los lunes a las seis de la mañana. La montaron Antonio Carbonaro y un socio.
 
-¿Y cómo acaba Circoloco en GTA? Por una amistad. Según Carbonaro y The New York Times, la música lo unió a Sam Houser, cofundador de Rockstar Games, la empresa de GTA. En 2018, GTA Online metió DJs de verdad: Solomun, Tale Of Us, Dixon y The Blessed Madonna, que también han pinchado en Circoloco. En octubre de 2019, en Miami, la ciudad que inspira Vice City, nació la idea de un sello. En mayo de 2021, con los clubs cerrados por la pandemia, Rockstar y Circoloco lo fundaron juntos: Circoloco Records. El primer tema que publicó fue «Lumartes», de Seth Troxler.
+¿Y cómo acaba Circoloco en GTA? Por una amistad. Según Carbonaro y The New York Times, la música lo unió a Sam Houser, cofundador de Rockstar Games, la empresa de GTA. En 2018, GTA Online metió DJs de verdad: Solomun, Tale Of Us, Dixon y The Blessed Madonna, que también han pinchado en Circoloco. En octubre de 2019, en Miami, nació la idea de un sello. En mayo de 2021, con los clubs cerrados por la pandemia, Rockstar y Circoloco lo fundaron juntos: Circoloco Records.
 
-GTA VI salió el 19 de noviembre de 2026. Una de sus emisoras es Circoloco Records Radio. La presentan Seth Troxler, como DJ Seth, y Antonio Carbonaro, como DJ Antonio. Aquella fiesta gratis de Ibiza acabó sonando en el juego.
+GTA VI salió el 19 de noviembre de 2026. Una de sus emisoras es Circoloco Records Radio, que presentan Seth Troxler, como DJ Seth, y Antonio Carbonaro, como DJ Antonio. Aquella fiesta gratis de Ibiza acabó sonando en el juego.

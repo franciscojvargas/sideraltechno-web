@@ -220,19 +220,19 @@ en:
     musica: "“Balance”, by Esilum (Art of Living)."
     mapa: "Map: © OpenStreetMap contributors (ODbL)."
   cuerpo: |
-    Sonseca is a town of around 11,000 people in the province of Toledo, known for its marzipan. On its outskirts, by the road, at kilometre 96, stood Family Club. According to El Español, it was considered one of the temples of techno in Spain.
+    Sonseca is a town in the province of Toledo known for its marzipan. On its outskirts, at kilometre 96, stood Family Club, one of the temples of techno in Spain, according to El Español.
 
-    It all began in 1981, when Luciano, who had come from Madrid, opened a pub in the town. According to Vicious Magazine, the sound system was so good that it got him into trouble: the pub was below some flats. In the late 80s he and his brother Faustino moved to the outskirts and opened a pop and rock disco. The competition from the town's other discos led Luciano to travel. In Madrid he went to the Plaza de los Cubos and saw Óscar Mulero DJ. Then he went to Valencia. On his return he changed everything, and in 1995 Family Club was born.
+    It all began in 1981, when Luciano, who had come from Madrid, opened a pub in the town. In the late 80s he opened a pop and rock disco with his brother Faustino. The competition led Luciano to travel: in Madrid, at the Plaza de los Cubos, he saw Óscar Mulero DJ. On his return he changed everything, and in 1995 Family Club was born.
 
-    From the first day, the music was in the hands of the Luismis: Luis MF, also known as Luismi Family, and Luismi del Pino. In Luis MF's words, they played together with four turntables, a single mixer and more than seven hours of music every Saturday. On 31 July 2004 Jeff Mills played at Family for the first time, with a full house. From 2013, Mulero came back once a year to play the whole night on his own.
+    From the first day, the music was in the hands of the Luismis: Luis MF, or Luismi Family, and Luismi del Pino. On 31 July 2004 Jeff Mills played at Family for the first time. From 2013, Mulero came back once a year to play the whole night on his own.
 
-    In December 2024 Family announced that it was leaving Sonseca. Its last dance there was on 22 February 2025. Since 2 April 2026 the venue at kilometre 96 has been open again, and today it is called FClub.
+    Family's last dance in Sonseca was on 22 February 2025. Since 2 April 2026 the venue at kilometre 96 has been open again, and today it is called FClub.
 ---
 
-Sonseca es un pueblo de unos 11.000 vecinos en la provincia de Toledo, conocido por su mazapán. A sus afueras, junto a la carretera, en el kilómetro 96, estaba Family Club. Según El Español, era considerado uno de los templos del techno en España.
+Sonseca es un pueblo de la provincia de Toledo conocido por su mazapán. A sus afueras, en el kilómetro 96, estaba Family Club, uno de los templos del techno en España, según El Español.
 
-Todo empezó en 1981, cuando Luciano, llegado de Madrid, abrió un pub en el pueblo. Según Vicious Magazine, el equipo sonaba tan bien que le trajo problemas: el pub estaba debajo de unas viviendas. A finales de los 80, él y su hermano Faustino se fueron a las afueras y abrieron una discoteca de pop y rock. La competencia de las otras discotecas del pueblo llevó a Luciano de viaje. En Madrid fue a la Plaza de los Cubos y vio pinchar a Óscar Mulero. Después fue a Valencia. A la vuelta lo cambió todo, y en 1995 nació Family Club.
+Todo empezó en 1981, cuando Luciano, llegado de Madrid, abrió un pub en el pueblo. A finales de los 80 abrió con su hermano Faustino una discoteca de pop y rock. La competencia llevó a Luciano de viaje: en Madrid, en la Plaza de los Cubos, vio pinchar a Óscar Mulero. A la vuelta lo cambió todo, y en 1995 nació Family Club.
 
-Desde el primer día, la música la llevaron los Luismis: Luis MF, también conocido como Luismi Family, y Luismi del Pino. En palabras de Luis MF, pinchaban juntos con cuatro platos, una sola mesa de mezclas y más de siete horas de sesión cada sábado. El 31 de julio de 2004 Jeff Mills pinchó por primera vez en Family, con aforo completo. Desde 2013, Mulero volvía una vez al año para pinchar él solo toda la noche.
+Desde el primer día, la música la llevaron los Luismis: Luis MF, o Luismi Family, y Luismi del Pino. El 31 de julio de 2004 Jeff Mills pinchó por primera vez en Family. Desde 2013, Mulero volvía una vez al año para pinchar él solo toda la noche.
 
-En diciembre de 2024, Family anunció que dejaba Sonseca. Su último baile allí fue el 22 de febrero de 2025. Desde el 2 de abril de 2026 la sala del kilómetro 96 vuelve a abrir, y hoy se llama FClub.
+El último baile de Family en Sonseca fue el 22 de febrero de 2025. Desde el 2 de abril de 2026 la sala del kilómetro 96 vuelve a abrir, y hoy se llama FClub.

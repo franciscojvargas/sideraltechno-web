@@ -180,27 +180,19 @@ en:
     musica: "Milo Raad, “Behind the eight ball” (Bushido EP). Sound effects synthesised for the video."
     mapa: "Maps and relief: Natural Earth, © OpenStreetMap contributors (ODbL) and SRTM relief (Terrarium, Tilezen). The eclipse path, according to NASA RP 1318."
   cuerpo: |
-    On 3 November 1994 a total solar eclipse crossed South America from west to east: Peru, northern Chile, Bolivia, northern Argentina, Paraguay and Brazil. Arica, the northernmost city in Chile, was inside the path of the shadow. And a group of Chileans and Germans decided that this was the day and the place for a rave.
+    On 3 November 1994 a total solar eclipse crossed South America. Arica, the northernmost city in Chile, was inside the path of the shadow. And a group of Chileans and Germans decided that this was the day and the place for a rave.
 
-    The idea came from Martin Schopf, better known as Dandy Jack. He had been trying to put on parties in Chile since 1989 with Tobias Freund, his partner in Sieg Über Die Sonne. Eighteen people flew with them from Frankfurt. Among them was a young Ricardo Villalobos, born in Chile and raised in Germany, who was also invited to translate. The only sponsor was a German clothing brand, Pash.
+    The idea came from Martin Schopf, better known as Dandy Jack. Eighteen people flew from Frankfurt with him and with Tobias Freund, his partner in Sieg Über Die Sonne. Among them was a young Ricardo Villalobos, born in Chile and raised in Germany. The journey took three whole days.
 
-    The journey was an odyssey. Their tickets took them to Bogotá, and on the way to Lima a breakdown held them in Quito for eight hours. They slept in Lima, flew to Arequipa and Tacna and crossed the border by bus. Three whole days. Schopf named it “Fitzcarraldo 2000”.
+    On the day of the eclipse they went up to Putre, in the Andes, where total darkness lasted three minutes. That night came the rave: in the open air, on Alacrán island, facing the Morro de Arica. Sieg Über Die Sonne played live, and Derrick May and Stacey Pullen, from Detroit, Villalobos, Heiko M/S/O and Terrible played DJ sets. “It was as if two worlds collided”, recalls Heiko Schäfer.
 
-    On the day of the eclipse they went up to Putre, a village in the Andes near the centre line of the shadow. There total darkness lasted three minutes, from 9:18 to 9:21 in the morning.
-
-    That night came the rave: in the open air, on Alacrán island, joined to Arica by a breakwater, facing the Morro. Sieg Über Die Sonne played live, and Derrick May and Stacey Pullen, from Detroit, Villalobos, Heiko M/S/O and Terrible played DJ sets. At first the crowd did not react. “It was as if two worlds collided”, recalls Heiko Schäfer. In Santiago, days later, the after-party at the club La Oz went on until ten in the morning.
-
-    It was a small party. But today in Chile it is told as the birth of its electronic scene. A 2020 academic article describes it as the founding moment, already turned into myth, of electronic dance music in South America.
+    It was a small party. But today in Chile it is told as the birth of its electronic scene.
 ---
 
-El 3 de noviembre de 1994 un eclipse total de sol cruzó Sudamérica de oeste a este: Perú, el norte de Chile, Bolivia, el norte de Argentina, Paraguay y Brasil. Arica, la ciudad más al norte de Chile, quedó dentro de la franja de la sombra. Y un grupo de chilenos y alemanes decidió que ese era el día y el lugar para una rave.
+El 3 de noviembre de 1994 un eclipse total de sol cruzó Sudamérica. Arica, la ciudad más al norte de Chile, quedó dentro de la franja de la sombra. Y un grupo de chilenos y alemanes decidió que ese era el día y el lugar para una rave.
 
-La idea venía de Martin Schopf, más conocido como Dandy Jack, que ya había intentado montar fiestas en Chile desde 1989 con Tobias Freund, su compañero en Sieg Über Die Sonne. Con ellos volaron desde Fráncfort dieciocho personas. Entre ellas, un joven Ricardo Villalobos, nacido en Chile y criado en Alemania, al que invitaron también para traducir. El único patrocinador fue una marca de ropa alemana, Pash.
+La idea venía de Martin Schopf, más conocido como Dandy Jack. Con él y con Tobias Freund, su compañero en Sieg Über Die Sonne, volaron desde Fráncfort dieciocho personas. Entre ellas, un joven Ricardo Villalobos, nacido en Chile y criado en Alemania. El viaje duró tres días enteros.
 
-El viaje fue una odisea. Los billetes los llevaron a Bogotá, y de camino a Lima una avería los tuvo ocho horas en Quito. Durmieron en Lima, volaron a Arequipa y a Tacna y cruzaron la frontera en autobús. Tres días enteros. Schopf lo bautizó como «Fitzcarraldo 2000».
+El día del eclipse subieron a Putre, en los Andes, donde la oscuridad total duró tres minutos. Esa noche, la rave: al aire libre, en la isla del Alacrán, frente al Morro de Arica. Sieg Über Die Sonne tocó en directo y pincharon Derrick May y Stacey Pullen, de Detroit, Villalobos, Heiko M/S/O y Terrible. «Fue como si chocaran dos mundos», recuerda Heiko Schäfer.
 
-El día del eclipse subieron a Putre, un pueblo de los Andes cerca de la línea central de la sombra. Allí la oscuridad total duró tres minutos, de las 9:18 a las 9:21 de la mañana.
-
-Esa noche, la rave: al aire libre, en la isla del Alacrán, unida a Arica por un espigón, frente al Morro. Sieg Über Die Sonne tocó en directo y pincharon Derrick May y Stacey Pullen, de Detroit, Villalobos, Heiko M/S/O y Terrible. Al principio el público no reaccionaba. «Fue como si chocaran dos mundos», recuerda Heiko Schäfer. En Santiago, días después, el after en el club La Oz siguió hasta las diez de la mañana.
-
-Fue una fiesta pequeña. Pero hoy en Chile se cuenta como el nacimiento de su escena electrónica. Un artículo académico de 2020 la describe como el momento fundacional, ya mitificado, de la música electrónica de baile en Sudamérica.
+Fue una fiesta pequeña. Pero hoy en Chile se cuenta como el nacimiento de su escena electrónica.

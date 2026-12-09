@@ -11,8 +11,10 @@ try {
     if (v.cifras.length === 0) avisos.push("sin cifras");
     if (v.estado === "publicado" && !v.instagram) avisos.push("sin reel de Instagram");
     if (!v.tipo) avisos.push("sin «tipo»: no saldrá en ningún tema del índice");
+    // Un texto corrido se lee de un tirón: hasta 180 palabras. Los artículos con apartados (##) pueden ser largos.
     const palabras = v.cuerpoPlano.split(" ").length;
-    if (palabras > 180) avisos.push(`texto largo (${palabras} palabras; mejor entre 90 y 140)`);
+    const conApartados = /^##\s/m.test(v.cuerpo);
+    if (!conApartados && palabras > 180) avisos.push(`texto largo (${palabras} palabras; sin apartados, mejor entre 90 y 180)`);
     if (v.resumen.length > 160) avisos.push(`resumen de ${v.resumen.length} caracteres: Google corta hacia los 160`);
     if (v.en && v.en.resumen.length > 160) avisos.push(`resumen en inglés de ${v.en.resumen.length} caracteres: Google corta hacia los 160`);
     if (v.relacionadosPendientes?.length) avisos.push(`relacionados aún sin publicar: ${v.relacionadosPendientes.join(", ")}`);

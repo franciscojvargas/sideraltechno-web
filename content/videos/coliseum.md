@@ -242,19 +242,19 @@ en:
     musica: "“Badman Sound”, by Andy Martin."
     mapa: "Map: © OpenStreetMap contributors (ODbL), Natural Earth."
   cuerpo: |
-    Coliseum is a club in Almudévar, a village of almost 2,500 people in the province of Huesca. It opened on 17 September 1993. In December 2008 it announced it was closing and said goodbye with a party called “The end of an era”. It is still open.
+    Coliseum is a club in Almudévar (Huesca). It opened on 17 September 1993. In December 2008 it announced it was closing and said goodbye with a party called “The end of an era”. It is still open.
 
-    It all started earlier, in Quinto, another village in the province of Zaragoza. According to DJ Frank, quoted by El Periódico de Aragón, he opened the Km.0 club there in 1993. It was an invasion: the village ran out of water and tobacco. It lasted two weekends and the Guardia Civil sealed it off. So three friends, Frank, José Clavería and Pedro Aguirre, set out to open another one. They gave it the name of a Roman amphitheatre, and its symbol is a Roman.
+    It all started in Quinto, in the province of Zaragoza. According to DJ Frank, quoted by El Periódico de Aragón, he opened the Km.0 club there in 1993, and the Guardia Civil sealed it off after two weekends. So three friends, Frank, José Clavería and Pedro Aguirre, opened another one, with the name of a Roman amphitheatre.
 
-    They went for harder electronic music than everyone else and ended up with a sound of their own, the “Coliseum style”. People came from Catalonia, the Basque Country, La Rioja or Valencia: up to three hundred kilometres to dance in Almudévar. It had its own label, shops and franchises in Madrid and Barcelona. Andrés Campo came out of its DJ booth. For him, Coliseum was “like a music school”.
+    They went for harder electronic music than everyone else and ended up with a sound of their own, the “Coliseum style”. People travelled up to three hundred kilometres to dance in Almudévar. Andrés Campo came out of its DJ booth.
 
-    For fifteen years it opened every weekend. In 2008 they could not go on, out of sheer exhaustion and because the big clubs were in decline. They announced the closure and, according to the owners, the last parties sold out. So they did not close. A few months later Coliseum came back, in a different way: since 2009 it has held nine or ten parties a year. The owners sum it up as “Less is more”, with each party “like a mini festival”. The party announced for Saturday 21 November 2026 is called “La Última del 26”: it is only the last one of the year.
+    In 2008 they could not go on. They announced the closure and, according to the owners, the last parties sold out. So they did not close. A few months later Coliseum came back, in a different way: since 2009 it has held nine or ten parties a year, each one “like a mini festival”, according to the owners.
 ---
 
-Coliseum es una discoteca de Almudévar, un pueblo de casi 2.500 vecinos en la provincia de Huesca. Abrió el 17 de septiembre de 1993. En diciembre de 2008 anunció que cerraba y se despidió con una fiesta llamada «El final de una época». Sigue abierta.
+Coliseum es una discoteca de Almudévar (Huesca). Abrió el 17 de septiembre de 1993. En diciembre de 2008 anunció que cerraba y se despidió con una fiesta llamada «El final de una época». Sigue abierta.
 
-Todo empezó antes, en Quinto, otro pueblo de la provincia de Zaragoza. Según DJ Frank, en El Periódico de Aragón, allí abrió en 1993 la discoteca Km.0. Fue una invasión: se agotó el agua y el tabaco del pueblo. Duró dos fines de semana y la precintó la Guardia Civil. Así que tres amigos, Frank, José Clavería y Pedro Aguirre, se lanzaron a abrir otra. Le pusieron nombre de anfiteatro romano, y su símbolo es un romano.
+Todo empezó en Quinto, en la provincia de Zaragoza. Según DJ Frank, en El Periódico de Aragón, allí abrió en 1993 la discoteca Km.0, que la Guardia Civil precintó tras dos fines de semana. Así que tres amigos, Frank, José Clavería y Pedro Aguirre, abrieron otra, con nombre de anfiteatro romano.
 
-Apostaron por una electrónica más dura que la de los demás y acabaron con un sonido propio, el «estilo Coliseum». La gente llegaba de Cataluña, del País Vasco, de La Rioja o de Valencia: hasta trescientos kilómetros para bailar en Almudévar. Tuvo sello propio, tiendas y franquicias en Madrid y Barcelona. De su cabina salió Andrés Campo. Para él, Coliseum fue «como un instituto musical».
+Apostaron por una electrónica más dura que la de los demás y acabaron con un sonido propio, el «estilo Coliseum». La gente recorría hasta trescientos kilómetros para bailar en Almudévar. De su cabina salió Andrés Campo.
 
-Durante quince años abrió todos los fines de semana. En 2008 no pudieron más, por puro agotamiento y porque las macrodiscotecas iban a menos. Anunciaron el cierre y, según sus dueños, las últimas fiestas se llenaron. Así que no cerraron. A los pocos meses Coliseum volvió, de otra forma: desde 2009 hace nueve o diez fiestas al año. Sus dueños lo resumen en «Menos es más», con cada fiesta «como un mini festival». La fiesta anunciada para el sábado 21 de noviembre de 2026 se llama «La Última del 26»: es solo la última del año.
+En 2008 no pudieron más. Anunciaron el cierre y, según sus dueños, las últimas fiestas se llenaron. Así que no cerraron. A los pocos meses Coliseum volvió, de otra forma: desde 2009 hace nueve o diez fiestas al año, cada una «como un mini festival», según sus dueños.

@@ -61,7 +61,7 @@ cifras:
     fuentes: [valenciasecreta-2022, septetele-2022, club-historia]
     matiz: "La web del club y El Español (2024) hablan de la reapertura tras la crisis del covid: es la compra y la reforma, no la primera fiesta abierta al público."
   - dato: "14-nov-2026"
-    texto: "La siguiente fiesta del club, Chocolate x Coliseum, anunciada en su Instagram."
+    texto: "Chocolate x Coliseum, la fiesta del club con Coliseum, anunciada en su Instagram."
     fuentes: [club-instagram]
 fuentes:
   - clave: club-historia
@@ -231,7 +231,7 @@ en:
     - dato: "3 Sep 2022"
       texto: "It opens again, ten years after closing in 2012."
     - dato: "14 Nov 2026"
-      texto: "The club's next party, Chocolate x Coliseum, announced on its Instagram."
+      texto: "Chocolate x Coliseum, the club's party with Coliseum, announced on its Instagram."
   creditos:
     imagenes:
       - "Club photos: Discoteca Chocolate (discotecachocolate.com), photo feature by Jota Martínez and Rodrigo."
@@ -242,23 +242,23 @@ en:
     musica: "“Sen”, by Mislaw."
     mapa: "Map: © OpenStreetMap contributors (ODbL). Chocolate's position as given by the club."
   cuerpo: |
-    Chocolate is a nightclub in Les Palmeres, a hamlet of Sueca next to the Albufera, south of València. It is half a kilometre from Barraca, among rice fields. Before it was a nightclub it was a rice-drying shed and warehouse.
+    Chocolate is a nightclub in Les Palmeres, a hamlet of Sueca next to the Albufera. It is half a kilometre from Barraca. It used to be a rice-drying shed.
 
-    It opened in the summer of 1980 under the name Chocolate Cream. The design was inspired by the chocolate house in the tale of Hansel and Gretel: a brown façade with drips of cream. Its interior designer, Nacho Moscardó, says he proposed turning the space into “a giant cake”. Soon after, it was renamed simply Chocolate.
+    It opened in the summer of 1980 under the name Chocolate Cream. The design was inspired by the chocolate house in the tale of Hansel and Gretel: a brown façade with drips of cream.
 
-    In the booth, Toni Vidal, known as Toni el Gitano, took the venue towards a dark, gothic sound. In 1986 José Conca arrived, and he stayed for sixteen years. According to the club, it was the first nightclub to programme concerts at seven in the morning, as a continuation of the night. Its motto was “Don't say Saturday, say Chocolate”. People called it the Cathedral of music.
+    In the booth, Toni Vidal, known as Toni el Gitano, took the venue towards a dark, gothic sound. In 1986 José Conca arrived, and he stayed for sixteen years. According to the club, it was the first nightclub to programme concerts at seven in the morning. Its motto was “Don't say Saturday, say Chocolate”.
 
-    On 6 November 2004 it closed as a nightclub, with almost all its residents in the booth. It carried on with one-off parties and changed hands. In 2012 it closed its doors. On 3 September 2022 it opened again, ten years later. Today it opens on special dates: the next one is 14 November 2026, together with Coliseum.
+    On 6 November 2004 it closed as a nightclub. It carried on with one-off parties and changed hands. In 2012 it closed its doors. In 2022 it opened again, ten years later. Today it opens on special dates, such as 14 November 2026, together with Coliseum.
 
     Our first video about the Ruta del Bakalao said that Chocolate was 200 metres from Barraca. Measured on the map, it is 519 metres.
 ---
 
-Chocolate es una discoteca de Les Palmeres, una pedanía de Sueca junto a la Albufera, al sur de València. Está a medio kilómetro de Barraca, entre arrozales. Antes de ser discoteca era un secadero y almacén de arroz.
+Chocolate es una discoteca de Les Palmeres, una pedanía de Sueca junto a la Albufera. Está a medio kilómetro de Barraca. Antes era un secadero de arroz.
 
-Abrió en el verano de 1980 con el nombre de Chocolate Cream. El diseño se inspiró en la casita de chocolate del cuento de Hansel y Gretel: fachada marrón con chorretones de nata. Su interiorista, Nacho Moscardó, cuenta que propuso convertir el espacio en «una gran tarta». Poco después pasó a llamarse solo Chocolate.
+Abrió en el verano de 1980 con el nombre de Chocolate Cream. El diseño se inspiró en la casita de chocolate del cuento de Hansel y Gretel: fachada marrón con chorretones de nata.
 
-En la cabina, Toni Vidal, Toni el Gitano, llevó la sala hacia un sonido oscuro y gótico. En 1986 llegó José Conca, que se quedó dieciséis años. Según el club, fue la primera discoteca en programar conciertos a las siete de la mañana, como continuación de la noche. Su lema era «No digas sábado, di Chocolate». La llamaban la Catedral de la música.
+En la cabina, Toni Vidal, Toni el Gitano, llevó la sala hacia un sonido oscuro y gótico. En 1986 llegó José Conca, que se quedó dieciséis años. Según el club, fue la primera discoteca en programar conciertos a las siete de la mañana. Su lema era «No digas sábado, di Chocolate».
 
-El 6 de noviembre de 2004 cerró como discoteca, con casi todos sus residentes en la cabina. Siguió con fiestas sueltas y cambió de manos. En 2012 cerró sus puertas. El 3 de septiembre de 2022 volvió a abrir, diez años después. Hoy abre en fechas señaladas: la siguiente, el 14 de noviembre de 2026, junto a Coliseum.
+El 6 de noviembre de 2004 cerró como discoteca. Siguió con fiestas sueltas y cambió de manos. En 2012 cerró sus puertas. En 2022 volvió a abrir, diez años después. Hoy abre en fechas señaladas, como el 14 de noviembre de 2026, junto a Coliseum.
 
 Nuestro primer vídeo sobre la Ruta del Bakalao dijo que Chocolate estaba a 200 metros de Barraca. Medido sobre el mapa, son 519 metros.

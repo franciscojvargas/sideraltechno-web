@@ -298,15 +298,15 @@ en:
 
     In the eighties, in East Berlin, Sven became a punk and photographed his peers in black and white. Because of the way he looked, he was banned from showing himself in the centre. As he told the Berliner Zeitung, on the night the Wall fell he was asleep, until a friend rang his doorbell.
 
-    Afterwards he took his photos to magazines in the West. They expected a grey, sad East, and his portraits did not fit. He put his camera away and threw himself into the clubs. His first door job came from his brother, a DJ, and from door to door he reached Ostgut.
+    Afterwards he took his photos to magazines in the West. They expected a grey, sad East, and his portraits did not fit. He put his camera away and went into the clubs. He became a doorman, and from door to door he reached Ostgut.
 
-    When Ostgut closed, in 2003, Sven went back to photography in earnest. The Ostgut team opened Berghain very close by, and he went back to the door. Today he is there less, but he is still there. His photos have been shown all over the world. The club that bans photos has a photographer on the door.
+    When Ostgut closed, in 2003, Sven went back to photography in earnest. The Ostgut team opened Berghain very close by, and he went back to the door. Today he is there less, but he is still there. The club that bans photos has a photographer on the door.
 ---
 
 Berghain es un club de techno de Berlín, en una antigua central térmica de Friedrichshain. Dentro no se pueden hacer fotos: en la puerta tapan la cámara del móvil con una pegatina. En esa puerta, desde 2004, está Sven Marquardt. Y ya era fotógrafo antes.
 
 En los ochenta, en Berlín Este, Sven se hizo punk y retrató a los suyos en blanco y negro. Por su aspecto, le prohibieron dejarse ver por el centro. Según contó él a la Berliner Zeitung, la noche que cayó el Muro estaba durmiendo, hasta que un amigo llamó a su puerta.
 
-Después llevó sus fotos a revistas del Oeste. Allí esperaban un Este gris y triste, y sus retratos no encajaban. Guardó la cámara y se metió de lleno en los clubs. Su primera puerta se la dio su hermano, DJ, y de puerta en puerta llegó a Ostgut.
+Después llevó sus fotos a revistas del Oeste. Allí esperaban un Este gris y triste, y sus retratos no encajaban. Guardó la cámara y se metió en los clubs. Se hizo portero, y de puerta en puerta llegó a Ostgut.
 
-Cuando Ostgut cerró, en 2003, Sven volvió de lleno a la fotografía. Los de Ostgut abrieron Berghain muy cerca, y él volvió a la puerta. Hoy va menos, pero sigue. Sus fotos se han expuesto por medio mundo. El club que prohíbe las fotos tiene un fotógrafo en la puerta.
+Cuando Ostgut cerró, en 2003, Sven volvió de lleno a la fotografía. Los de Ostgut abrieron Berghain muy cerca, y él volvió a la puerta. Hoy va menos, pero sigue. El club que prohíbe las fotos tiene un fotógrafo en la puerta.

@@ -83,6 +83,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       afterFiles: [
+        // En Vercel, la precarga por segmentos de la raíz llega como /index.segments/… y la regla de "/" no la alcanza: caía en el
+        // árbol genérico de /[lang] (31 KB) y, al pulsar un enlace a la portada, Next recargaba la página entera.
+        { source: "/index.segments/:segmento*", destination: `/${original}.segments/:segmento*` },
         { source: "/", destination: `/${original}` },
         { source: "/og.png", destination: `/${original}/og.png` },
         { source: "/feed.xml", destination: `/${original}/feed.xml` },

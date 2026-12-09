@@ -237,21 +237,17 @@ en:
   cuerpo: |
     On 9 November 1989 the Berlin Wall fell. In the East, many buildings were left empty and with no clear owner.
 
-    Dimitri Hegemann had had to close Ufo, Berlin's first acid house club, and was looking for a venue. With his friend Johnnie Stieler and a lighter, he went down into a basement next to the former death strip, the no man's land between East and West. Behind a steel door there was a vault with rusty safe-deposit boxes. Stieler compared it to discovering Aztec treasure.
+    Dimitri Hegemann was looking for a venue. With his friend Johnnie Stieler and a lighter, he went down into a basement next to the former death strip. Behind a steel door was the vault of the Wertheim department store, with rusty safe-deposit boxes. The Wall had hidden it for decades. That is why the club was called Tresor, German for “safe”. It opened on 13 March 1991.
 
-    The vault belonged to the Wertheim department store, destroyed in the Second World War. The Wall had hidden it for decades. That is why the club was called Tresor, German for “safe”. Its logo came from a bolt on the door. It opened at midnight on 13 March 1991, at Leipziger Straße 126.
+    The sound was Detroit: Tresor Records released records by Underground Resistance. Many young people from East and West met there for the first time. Tresor was the prototype of Berlin's clubs.
 
-    The sound was Detroit. In October of that year, Tresor Records released records by Underground Resistance. Many young people from East and West met there for the first time. Tresor was the prototype of Berlin's clubs and, after it, others opened, such as Planet and Walfisch.
-
-    The last party at the original Tresor was on 16 April 2005. Hegemann took the door apart with his own hands. Today, with its boxes, it is the first exhibit of the Berlin exhibition at the Humboldt Forum. In 2024, Berlin's techno culture entered Germany's inventory of intangible cultural heritage. Its entry names Detroit among its roots.
+    The last party at the original Tresor was on 16 April 2005. Hegemann took the door apart, and today, with the boxes, it is the first exhibit of the Berlin exhibition at the Humboldt Forum. In 2024, Berlin's techno culture entered Germany's inventory of intangible cultural heritage. Its entry names Detroit among its roots.
 ---
 
 El 9 de noviembre de 1989 cayó el Muro de Berlín. En el Este quedaron muchos edificios vacíos y sin dueño claro.
 
-Dimitri Hegemann había tenido que cerrar el Ufo, el primer club de acid house de Berlín, y buscaba local. Con su amigo Johnnie Stieler y un mechero bajó a un sótano junto a la antigua franja de la muerte, la tierra de nadie entre el Este y el Oeste. Tras una puerta de acero había una cámara acorazada con cajas fuertes oxidadas. Stieler lo comparó con descubrir un tesoro azteca.
+Dimitri Hegemann buscaba local. Con su amigo Johnnie Stieler y un mechero bajó a un sótano junto a la antigua franja de la muerte. Tras una puerta de acero estaba la cámara acorazada de los almacenes Wertheim, con cajas fuertes oxidadas. El Muro la había escondido durante décadas. Por eso el club se llamó Tresor, «caja fuerte» en alemán. Abrió el 13 de marzo de 1991.
 
-La cámara era de los almacenes Wertheim, destruidos en la Segunda Guerra Mundial. El Muro la había escondido durante décadas. Por eso el club se llamó Tresor, «caja fuerte» en alemán. Su logo salió de un cerrojo de la puerta. Abrió a medianoche del 13 de marzo de 1991, en Leipziger Straße 126.
+Sonaba Detroit: Tresor Records sacó discos de Underground Resistance. Muchos jóvenes del Este y del Oeste se conocieron allí por primera vez. Tresor fue el prototipo de los clubs de Berlín.
 
-Sonaba Detroit. En octubre de ese año, Tresor Records sacó discos de Underground Resistance. Muchos jóvenes del Este y del Oeste se conocieron allí por primera vez. Tresor fue el prototipo de los clubs de Berlín y, tras él, abrieron otros como Planet y Walfisch.
-
-La última fiesta en el Tresor original fue el 16 de abril de 2005. Hegemann desmontó la puerta con sus manos. Hoy, con sus cajas, es la primera pieza de la exposición de Berlín del Humboldt Forum. En 2024, la cultura techno de Berlín entró en el inventario del patrimonio cultural inmaterial de Alemania. Su ficha nombra a Detroit entre sus raíces.
+La última fiesta en el Tresor original fue el 16 de abril de 2005. Hegemann desmontó la puerta, que hoy, con las cajas, es la primera pieza de la exposición de Berlín del Humboldt Forum. En 2024, la cultura techno de Berlín entró en el inventario del patrimonio cultural inmaterial de Alemania. Su ficha nombra a Detroit entre sus raíces.

@@ -228,19 +228,19 @@ en:
     mapa: "Maps: © OpenStreetMap contributors (ODbL), Natural Earth."
     voz: "Voice: in collaboration with Comiendo Techno."
   cuerpo: |
-    “Knights of the Jaguar”, or simply “Jaguar”, is a techno record from Detroit. Underground Resistance released it in March 1999. That same year Sony copied it note for note. It ended up withdrawing the copy.
+    “Knights of the Jaguar”, or simply “Jaguar”, is a techno record from Detroit. Underground Resistance released it in March 1999. That same year Sony copied it note for note.
 
-    DJ Rolando signed it as The Aztec Mystic. His name is Rolando Rocha and he grew up in the Latino southwest of Detroit. His father played in a Mexican band. The emblem of the record is the jaguar, one of the warrior cults of the Aztecs, according to Abdul Qadim Haqq, who drew its artwork. It was played by everyone from Derrick May and Jeff Mills to Carl Cox.
+    DJ Rolando signed it as The Aztec Mystic. His name is Rolando Rocha and he grew up in the Latino southwest of Detroit. The record's emblem, the jaguar, is one of the warrior cults of the Aztecs, according to Abdul Qadim Haqq, who drew the artwork.
 
-    His label, Underground Resistance, stood up to the major labels. Sony Germany wanted the track for a compilation. According to Hot Press, the label did not even reply. So Sony recorded it again, “tone by tone” in its own words, and put it out as “Don Jaguar”. Rolando's name did not appear.
+    Sony Germany wanted the track for a compilation. According to Hot Press, Underground Resistance did not even reply. So Sony recorded it again, “tone by tone” in its own words, and put it out as “Don Jaguar”. Rolando's name did not appear.
 
-    Underground Resistance asked for help: to flood Sony's offices with calls, emails and faxes. The message went round the world and reached the Spanish forum es.rec.musica.techno. According to NME, Sony backed down. The original entered the UK charts at number 43 in October 2000. According to XLR8R and The Skinny, it is Underground Resistance's best-selling record.
+    Underground Resistance asked people to flood Sony's offices with calls, emails and faxes. The message went round the world and reached the Spanish forum es.rec.musica.techno. According to NME, Sony backed down. The original entered the UK charts at number 43. According to XLR8R and The Skinny, it is Underground Resistance's best-selling record.
 ---
 
-«Knights of the Jaguar», o «Jaguar» a secas, es un disco de techno de Detroit. Lo publicó Underground Resistance en marzo de 1999. Ese mismo año Sony lo copió nota a nota. Acabó retirando la copia.
+«Knights of the Jaguar», o «Jaguar» a secas, es un disco de techno de Detroit. Lo publicó Underground Resistance en marzo de 1999. Ese mismo año Sony lo copió nota a nota.
 
-DJ Rolando lo firmó como The Aztec Mystic. Se llama Rolando Rocha y creció en el suroeste latino de Detroit. Su padre tocaba en una banda mexicana. El emblema del disco es el jaguar, uno de los cultos guerreros de los aztecas, según Abdul Qadim Haqq, que dibujó su ilustración. Lo pinchaban de Derrick May y Jeff Mills a Carl Cox.
+DJ Rolando lo firmó como The Aztec Mystic. Se llama Rolando Rocha y creció en el suroeste latino de Detroit. El emblema del disco, el jaguar, es uno de los cultos guerreros de los aztecas, según Abdul Qadim Haqq, autor de la ilustración.
 
-Su sello, Underground Resistance, plantaba cara a las multinacionales. Sony Alemania quiso el tema para un recopilatorio. Según Hot Press, el sello ni siquiera contestó. Así que Sony lo volvió a grabar, «tone by tone» según sus propias palabras, y lo sacó como «Don Jaguar». El nombre de Rolando no aparecía.
+Sony Alemania quiso el tema para un recopilatorio. Según Hot Press, Underground Resistance ni siquiera contestó. Así que Sony lo volvió a grabar, «tone by tone» según sus propias palabras, y lo sacó como «Don Jaguar». El nombre de Rolando no aparecía.
 
-Underground Resistance pidió ayuda: inundar las oficinas de Sony de llamadas, correos y faxes. El mensaje dio la vuelta al mundo y llegó hasta el foro español es.rec.musica.techno. Según NME, Sony se echó atrás. El original entró en las listas británicas en el número 43, en octubre de 2000. Según XLR8R y The Skinny, es el disco más vendido de Underground Resistance.
+Underground Resistance pidió inundar las oficinas de Sony de llamadas, correos y faxes. El mensaje dio la vuelta al mundo y llegó hasta el foro español es.rec.musica.techno. Según NME, Sony se echó atrás. El original entró en las listas británicas en el número 43. Según XLR8R y The Skinny, es el disco más vendido de Underground Resistance.

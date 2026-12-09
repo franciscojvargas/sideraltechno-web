@@ -239,23 +239,23 @@ en:
     musica: "“Consciência”, by DJ Dextro."
     mapa: "Maps: © OpenStreetMap contributors (ODbL) and Natural Earth."
   cuerpo: |
-    On 1 July 1989, four months before the fall of the Wall, about 150 people danced to techno along the Kurfürstendamm, in West Berlin. It was organised by the DJ Dr. Motte and his then partner, Danielle de Picciotto. They registered it as a demonstration, with a slogan: “Friede, Freude, Eierkuchen”. Peace, joy and pancakes, for a fair distribution of food.
+    On 1 July 1989, about 150 people danced to techno along the Kurfürstendamm, in West Berlin. It was organised by the DJ Dr. Motte and Danielle de Picciotto. They registered it as a demonstration, with a slogan: “Friede, Freude, Eierkuchen”. Peace, joy and pancakes.
 
-    Every summer there were more of them. When they no longer fitted on the avenue, they moved to the Tiergarten, and the golden angel of the Victory Column became its emblem. In 1999, according to the figures of the time, there were one and a half million.
+    It grew every summer, until it reached the Tiergarten. In 1999, according to the figures of the time, there were one and a half million.
 
-    In 2001, the courts said it was no longer a demonstration but a commercial event. The organisers now had to pay for cleaning and security. In 2004 and 2005 there was no money. It returned in 2006 with a gym chain, and Dr. Motte stepped away. Then it left Berlin for the Ruhr: Essen in 2007 and Dortmund in 2008. In 2009, Bochum cancelled it on safety grounds.
+    In 2001, the courts said it was no longer a demonstration but a commercial event. Dr. Motte stepped away in 2006, and in 2007 the party left Berlin for the Ruhr.
 
-    On 24 July 2010, in Duisburg, a crush on the only entrance ramp killed 21 people and injured hundreds. Its organiser said there would never be another Love Parade. Today there is a memorial on that ramp: “Love never ends”.
+    On 24 July 2010, at the Love Parade in Duisburg, a crush on the only entrance ramp killed 21 people and injured hundreds. Its organiser said there would never be another Love Parade. Today there is a memorial on that ramp: “Love never ends”.
 
-    In 2022, Dr. Motte took to the street again with another demonstration, Rave The Planet. It called for Berlin’s techno culture to be recognised as heritage. In 2024 it entered Germany’s inventory of intangible cultural heritage. The party went back to what it was at the start: a protest.
+    In 2022, Dr. Motte took to the street again with another demonstration, Rave The Planet, calling for Berlin’s techno culture to be recognised as heritage. In 2024 it entered Germany’s inventory of intangible cultural heritage.
 ---
 
-El 1 de julio de 1989, cuatro meses antes de la caída del Muro, unas 150 personas bailaron techno por el Kurfürstendamm, en Berlín Oeste. Lo organizaron el DJ Dr. Motte y su pareja de entonces, Danielle de Picciotto. Lo inscribieron como manifestación, con un lema: «Friede, Freude, Eierkuchen». Paz, alegría y tortitas, por un reparto justo de la comida.
+El 1 de julio de 1989, unas 150 personas bailaron techno por el Kurfürstendamm, en Berlín Oeste. Lo organizaron el DJ Dr. Motte y Danielle de Picciotto. Lo inscribieron como manifestación, con un lema: «Friede, Freude, Eierkuchen». Paz, alegría y tortitas.
 
-Cada verano eran más. Cuando no cupieron en la avenida, pasaron al Tiergarten, y el ángel dorado de la Columna de la Victoria se convirtió en su emblema. En 1999, según las cifras de entonces, eran un millón y medio.
+Creció cada verano, hasta llegar al Tiergarten. En 1999, según las cifras de entonces, eran un millón y medio.
 
-En 2001, los tribunales dijeron que ya no era una manifestación, sino un evento comercial. La limpieza y la seguridad pasaron a pagarlas los organizadores. En 2004 y 2005 no hubo dinero. Volvió en 2006 con una cadena de gimnasios, y Dr. Motte se apartó. Después dejó Berlín por el Ruhr: Essen en 2007 y Dortmund en 2008. En 2009, Bochum la canceló por seguridad.
+En 2001, los tribunales dijeron que ya no era una manifestación, sino un evento comercial. Dr. Motte se apartó en 2006, y en 2007 la fiesta dejó Berlín por el Ruhr.
 
-El 24 de julio de 2010, en Duisburgo, una avalancha en la única rampa de entrada mató a 21 personas e hirió a cientos. Su organizador dijo que nunca más habría otra Love Parade. En esa rampa hay hoy un memorial: «El amor no acaba nunca».
+El 24 de julio de 2010, en la Love Parade de Duisburgo, una avalancha en la única rampa de entrada mató a 21 personas e hirió a cientos. Su organizador dijo que nunca más habría otra Love Parade. En esa rampa hay hoy un memorial: «El amor no acaba nunca».
 
-En 2022, Dr. Motte volvió a la calle con otra manifestación, Rave The Planet. Pedía que la cultura techno de Berlín fuera patrimonio. En 2024 entró en el inventario del patrimonio cultural inmaterial de Alemania. La fiesta volvió a ser lo que fue al principio: una protesta.
+En 2022, Dr. Motte volvió a la calle con otra manifestación, Rave The Planet, para que la cultura techno de Berlín fuera patrimonio. En 2024 entró en el inventario del patrimonio cultural inmaterial de Alemania.
