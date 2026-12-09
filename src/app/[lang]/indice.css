@@ -1,0 +1,280 @@
+/* Estilos del índice (portada y /pagina/n). Aparte de globals.css: el CSS va en línea en cada página, dos veces,
+   y las fichas no tienen por qué cargar con los temas, el orden ni la paginación.
+   El mismo orden de capas que Tailwind, por si este fichero llega antes que globals.css. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Título, buscador, temas y orden. En el móvil, el orden va junto al título y los temas se desplazan de lado. */
+  .herramientas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "titulo orden"
+      "buscar buscar"
+      "temas temas";
+    align-items: center;
+    gap: 1.5rem 1rem;
+  }
+  .herramientas > h2 {
+    grid-area: titulo;
+  }
+  .herramientas > [role="search"] {
+    grid-area: buscar;
+  }
+  .herramientas > .temas {
+    grid-area: temas;
+  }
+  .herramientas > .segmento {
+    grid-area: orden;
+  }
+  /* Desde 48rem, el buscador ocupa las dos columnas de la derecha (unos 28rem, como antes) y el orden solo la última:
+     así los temas aprovechan el ancho que queda bajo el buscador. */
+  @media (width >= 48rem) {
+    .herramientas {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) auto;
+      grid-template-areas:
+        "titulo buscar buscar"
+        "temas temas orden";
+      align-items: end;
+      gap: 1.75rem 2.5rem;
+    }
+    .herramientas > .temas,
+    .herramientas > .segmento {
+      align-self: start;
+    }
+    .herramientas > .segmento {
+      justify-self: end;
+    }
+  }
+
+  /* El buscador marca el foco con su línea, que pasa a blanca y más gruesa; el recuadro rojo sobraría dentro de ella. */
+  .buscador:focus-within {
+    box-shadow: 0 1px 0 var(--blanco);
+  }
+  .buscador input:focus-visible {
+    outline: none;
+  }
+
+  .temas {
+    /* relative: las posiciones de los temas (offsetLeft) se miden desde la fila, para traer el elegido a la vista. */
+    position: relative;
+    display: flex;
+    gap: 0.3125rem;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: calc(var(--margen) * -1);
+    padding-inline: var(--margen);
+    scroll-padding-inline: var(--margen);
+    /* Los temas que no caben se adivinan en el borde. */
+    mask-image: linear-gradient(90deg, transparent, #000 var(--margen), #000 calc(100% - var(--margen)), transparent);
+  }
+  .temas::-webkit-scrollbar {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    .temas {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+      mask-image: none;
+    }
+  }
+
+  .chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--gris);
+    cursor: pointer;
+    transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+  }
+  .chip-n {
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--blanco);
+    border-color: var(--blanco);
+    color: var(--carbon);
+  }
+  /* Ningún vídeo de ese tema con la búsqueda actual. */
+  .chip[data-cero]:not([aria-pressed="true"]) {
+    opacity: 0.4;
+  }
+
+  /* «Ver más»: cuántos se ven de cuántos. */
+  .progreso {
+    display: block;
+    width: 4rem;
+    height: 2px;
+    overflow: hidden;
+    background: var(--linea);
+  }
+  .progreso > span {
+    display: block;
+    height: 100%;
+    background: var(--rojo);
+    transform-origin: left;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Sin JS, el buscador, los temas y el orden no harían nada: no se enseñan. «Ver más» lleva a /pagina/2. */
+  @media (scripting: none) {
+    .herramientas {
+      display: block;
+    }
+    .herramientas > [role="search"],
+    .herramientas > .temas,
+    .herramientas > .segmento {
+      /* !important: el buscador lleva la utilidad «flex», y las utilidades van en una capa posterior. */
+      display: none !important;
+    }
+  }
+
+  /* Con filtros y el catálogo aún en camino, la rejilla se atenúa; solo si tarda, para no parpadear. */
+  .esperando {
+    opacity: 0.4;
+    transition: opacity 0.2s ease 0.15s;
+  }
+
+  /* Con 5 columnas (xl) y más vídeos por ver, la última fila incompleta espera a «Ver más». Solo con JS: sin él,
+     «Ver más» lleva a /pagina/2, que empieza después de la tarjeta 24, y ninguna puede quedar escondida. */
+  @media (scripting: enabled) and (width >= 80rem) and (width < 96rem) {
+    .reja[data-resto="1"] > li:nth-last-child(-n + 1),
+    .reja[data-resto="2"] > li:nth-last-child(-n + 2),
+    .reja[data-resto="3"] > li:nth-last-child(-n + 3),
+    .reja[data-resto="4"] > li:nth-last-child(-n + 4) {
+      display: none;
+    }
+  }
+
+  /* Paginación de /pagina/n. */
+  .paginacion {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+  .paso {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gris);
+    transition: color 0.25s ease;
+  }
+  .paso:last-child {
+    justify-self: end;
+  }
+  /* Sin «Siguiente» en la última página: el hueco mantiene los números en el centro. */
+  .paso.hueco {
+    visibility: hidden;
+  }
+  /* En el móvil, «Anterior» y «Siguiente» se quedan en la flecha (el nombre sigue ahí para los lectores de pantalla). */
+  @media (width < 40rem) {
+    .paso > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  .paginas {
+    display: flex;
+    gap: 2px;
+  }
+  .paginas a,
+  .paginas .salto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--gris);
+    transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .paginas a[aria-current="page"] {
+    background: var(--blanco);
+    color: var(--carbon);
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .chip:active,
+    .paginas a:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chip:not([aria-pressed="true"]):hover {
+      color: var(--blanco);
+      border-color: var(--gris-2);
+      opacity: 1;
+    }
+    .paso:hover {
+      color: var(--blanco);
+    }
+    .paginas a:not([aria-current="page"]):hover {
+      color: var(--blanco);
+      border-color: var(--linea);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .chip {
+      border-color: ButtonText;
+    }
+    .chip[aria-pressed="true"],
+    .paginas a[aria-current="page"] {
+      text-decoration: underline 2px;
+      text-underline-offset: 0.25em;
+    }
+  }
+}
+
+/* Al filtrar, buscar u ordenar, y con «Ver más», las tarjetas nuevas suben 14 px mientras aparecen, en una cascada corta.
+   data-entra lo pone el buscador solo tras un gesto y lo quita al acabar: nada se mueve al cargar ni al volver atrás. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .reja[data-entra] > li {
+      transition:
+        opacity 240ms cubic-bezier(0.2, 0, 0, 1),
+        transform 240ms cubic-bezier(0.2, 0, 0, 1);
+      transition-delay: calc(min(var(--i, 0), 6) * 20ms);
+    }
+    @starting-style {
+      .reja[data-entra] > li {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import type { Idioma } from "./idiomas";
+import type { TipoVideo } from "./tipos";
 
 // Textos de la interfaz. Las fichas llevan su propia traducción (bloque «en» de cada content/videos/<id>.md).
 
@@ -35,6 +36,34 @@ const es = {
     escribenos: "Escríbenos",
     asunto: "Propuesta de tema",
     borrador: "borrador",
+    filtros: "Filtrar por tema",
+    todosTemas: "Todos",
+    temas: {
+      club: "Clubes",
+      festival: "Festivales",
+      escena: "Escena",
+      cultura: "Cultura club",
+      dj: "DJ",
+      artista: "Artistas",
+      correccion: "Correcciones",
+      homenaje: "Homenajes",
+    } satisfies Record<TipoVideo, string>,
+    orden: "Orden",
+    recientes: "Recientes",
+    antiguos: "Antiguos",
+    limpiar: "Quitar filtros",
+    verMas: "Ver más vídeos",
+    cargando: "Cargando",
+    de: "de",
+  },
+
+  paginacion: {
+    paginas: "Páginas",
+    anterior: "Anterior",
+    siguiente: "Siguiente",
+    pagina: (n: number, total: number) => `Página ${n} de ${total}`,
+    tituloPagina: (n: number) => `Todos los vídeos, página ${n}`,
+    buscarEnTodos: "Buscar en todos",
   },
 
   video: {
@@ -114,6 +143,34 @@ const en: Textos = {
     escribenos: "Write to us",
     asunto: "Topic suggestion",
     borrador: "draft",
+    filtros: "Filter by topic",
+    todosTemas: "All",
+    temas: {
+      club: "Clubs",
+      festival: "Festivals",
+      escena: "Scene",
+      cultura: "Club culture",
+      dj: "DJs",
+      artista: "Artists",
+      correccion: "Corrections",
+      homenaje: "Tributes",
+    },
+    orden: "Sort",
+    recientes: "Newest",
+    antiguos: "Oldest",
+    limpiar: "Clear filters",
+    verMas: "See more videos",
+    cargando: "Loading",
+    de: "of",
+  },
+
+  paginacion: {
+    paginas: "Pages",
+    anterior: "Previous",
+    siguiente: "Next",
+    pagina: (n: number, total: number) => `Page ${n} of ${total}`,
+    tituloPagina: (n: number) => `All videos, page ${n}`,
+    buscarEnTodos: "Search all videos",
   },
 
   video: {
