@@ -157,7 +157,7 @@ noDicho:
   - "Las 15.000 personas que da CDM son la capacidad de la sala de Sónar, no su público."
 preguntasAbiertas:
   - "¿Cinta o vinilo?"
-relacionados: [mesas, calidad]
+relacionados: [mesas, calidad, tunegirl]
 cuentas:
   - { red: instagram, usuario: kerrichandler, nombre: "Kerri Chandler" }
   - { red: instagram, usuario: djdavidmorales, nombre: "David Morales" }
