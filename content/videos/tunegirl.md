@@ -182,23 +182,23 @@ en:
     musica: "Aidan Rudd, “Echo Chamber” (5-Year Compilation, Pt. 1)."
     mapa: "Locations: © OpenStreetMap contributors (ODbL)."
   cuerpo: |
-    Andrea Gill signs as The Tunegirl and lives in Melle, Germany. She does not DJ: she plays techno live on a modular synthesiser, made of separate modules joined with cables, and improvises every set.
+    Andrea Gill signs as The Tunegirl. She does not DJ: she plays techno live on a modular synthesiser, made of separate modules joined with cables, and improvises every set.
 
-    As a young woman she did DJ. In her own words, in the early eighties she played disco, soul and funk in a small disco in her town. According to Superbooth, in the nineties she discovered techno and put together a small studio with an Atari computer, a Roland Juno-106 and a TR-707. In 1999 she sold everything and spent ten years without music.
+    As a young woman she did DJ. In her own words, in the early eighties she played disco, soul and funk in a small disco in her town. In the nineties she put together a techno studio, and in 1999 she sold everything: she spent ten years without music.
 
-    In 2009 she went back to music, first on the computer and then with hardware. Later she watched someone on YouTube make techno with a modular. She bought the case, and it stood unused for a year, because she didn't know which modules to start with. Years later, Superbooth, the synthesiser fair in Berlin, described her as a familiar face.
+    When she came back, she watched someone on YouTube make techno with a modular. She bought the case, and it stood unused for a year: she didn't know which modules to start with. Later she was a familiar face at Superbooth, the synthesiser fair in Berlin.
 
-    On 17 May 2026 she played at Upclose, the Awakenings festival at the Houtrak, near Amsterdam. She still had her regular job: according to Electronic Beats, music filled the hours outside it. Awakenings called her the most exciting debutant at Upclose. According to the Amsterdam Dance Event, she found a global audience in her sixties.
+    In May she played at Upclose, the Awakenings festival near Amsterdam, without giving up her job. Awakenings called her the most exciting debutant at Upclose. According to the Amsterdam Dance Event, she found a global audience in her sixties.
 
-    In November she reached Fabrik, in Humanes de Madrid, and its Satélite room. CODE by Fabrik called the uproar she was causing on her debut incredible. A week later, Berghain was waiting for her: it booked her for eight on Sunday morning, for her first appearance at the club.
+    In November she made her debut at Fabrik, in Humanes de Madrid. A week later, Berghain booked her for eight on a Sunday morning: her first time there.
 ---
 
-Andrea Gill firma como The Tunegirl y vive en Melle (Alemania). No pincha discos: toca techno en directo con un sintetizador modular, hecho de piezas sueltas unidas con cables, y cada directo lo improvisa.
+Andrea Gill firma como The Tunegirl. No pincha discos: toca techno en directo con un sintetizador modular, de piezas sueltas unidas con cables, y cada directo lo improvisa.
 
-De joven, sí pinchaba. Según cuenta ella, a principios de los ochenta ponía disco, soul y funk en una discoteca pequeña de su pueblo. Según Superbooth, en los noventa descubrió el techno y se montó un pequeño estudio con un ordenador Atari, un Roland Juno-106 y una TR-707. En 1999 lo vendió todo, y pasó diez años sin música.
+De joven, sí pinchaba. Según cuenta ella, a principios de los ochenta ponía disco, soul y funk en una discoteca pequeña de su pueblo. En los noventa se montó un estudio de techno, y en 1999 lo vendió todo: pasó diez años sin música.
 
-En 2009 volvió a la música, primero con el ordenador y después con máquinas. Más tarde vio en YouTube a alguien haciendo techno con un modular. Se compró la caja, y estuvo un año sin usarla: no sabía con qué módulos empezar. Años después, Superbooth, la feria del sintetizador de Berlín, la presentaba como una cara conocida.
+Al volver, vio en YouTube a alguien haciendo techno con un modular. Se compró la caja, y estuvo un año sin usarla: no sabía con qué módulos empezar. Después fue habitual en Superbooth, la feria del sintetizador de Berlín.
 
-El 17 de mayo de 2026 tocó en Upclose, el festival de Awakenings en el Houtrak, junto a Ámsterdam. Seguía con su trabajo: según Electronic Beats, la música le ocupaba las horas de fuera de su horario. Awakenings la llamó la debutante más emocionante de Upclose. Según el Amsterdam Dance Event, encontró público en todo el mundo pasados los sesenta.
+En mayo tocó en Upclose, el festival de Awakenings junto a Ámsterdam, sin dejar su trabajo. Awakenings la llamó la debutante más emocionante de Upclose. Según el Amsterdam Dance Event, encontró público en todo el mundo pasados los sesenta.
 
-En noviembre llegó a Fabrik, en Humanes de Madrid, a la sala Satélite. CODE by Fabrik lo contó así: «¡Increíble el jaleo que tiene montado @the_tunegirl en su debut en FABRIK!». Una semana después la esperaba Berghain: la programó a las ocho de la mañana del domingo, en su primera vez en el club.
+En noviembre debutó en Fabrik, en Humanes de Madrid. Una semana después, Berghain la programó a las ocho de la mañana de un domingo: su primera vez allí.
