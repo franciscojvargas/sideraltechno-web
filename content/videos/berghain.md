@@ -254,7 +254,7 @@ noDicho:
   - "Que su punk fuera una protesta política: en la Berliner Zeitung él dice que no lo era."
 preguntasAbiertas:
   - "Y a ti, ¿te dejaron entrar en Berghain?"
-relacionados: [sincierre, muro, loveparade, berlinmakina]
+relacionados: [sincierre, muro, loveparade, berlinmakina, tunegirl]
 cuentas:
   - { red: instagram, usuario: berghain_panoramabar, nombre: "Berghain" }
 en:
