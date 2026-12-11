@@ -153,7 +153,7 @@ noDicho:
 preguntasAbiertas:
   - "¿Estabas en Fabrik aquella noche?"
   - "¿Cómo se llamaba la discoteca de su pueblo donde pinchaba a principios de los ochenta?"
-relacionados: [berghain, chandler, mulero]
+relacionados: [berghain, chandler, mulero, hajji]
 cuentas:
   - { red: instagram, usuario: the_tunegirl, nombre: "The Tunegirl" }
   - { red: instagram, usuario: codebyfabrik, nombre: "CODE by Fabrik" }
