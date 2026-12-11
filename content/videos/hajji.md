@@ -12,6 +12,7 @@ duracion: 88.3
 publicado: 2026-12-11
 actualizado: 2026-12-11
 instagram: Dgzp7UJThkW
+tiktok: "7718015670692138262"
 etiquetas: [fatima hajji, salamanca, dj, techno, hard techno, florida 135, fraga, monegros, awakenings, violines, cheb khaled, strobö, onik, modern rave culture, pandora, sevilla, rebels]
 guion:
   - { clave: gancho, texto: "¿Fatima Hajji pinchó a escondidas en Salamanca?" }
