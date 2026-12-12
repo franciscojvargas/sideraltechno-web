@@ -64,8 +64,9 @@
     outline-offset: 2px;
   }
 
-  /* Con el menú del móvil abierto, la página de debajo no se desplaza. */
-  html:has(.menu[open]) {
+  /* Con el menú del móvil abierto, la página de debajo no se desplaza. El atributo lo pone y lo quita Menu.tsx: no se
+     deduce de que el menú esté abierto (:has), que en Safari del iPhone dejaba la página bloqueada al cerrarlo. */
+  html[data-menu] {
     overflow: hidden;
   }
 }
@@ -431,9 +432,9 @@
   .menu-enlace > .etiqueta {
     line-height: 1.5;
   }
+  /* El idioma y las redes van a continuación de los enlaces, como dos filas más: abajo, junto a la barra del
+     navegador del móvil, no queda nada que pulsar. */
   .menu-pie {
-    margin-top: auto;
-    padding-top: 2.5rem;
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
   .menu-pie > .menu-fila {
@@ -441,8 +442,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 4rem;
-    border-top: 1px solid var(--linea);
+    min-height: 4.5rem;
+    border-bottom: 1px solid var(--linea);
   }
   /* En el menú todo se pulsa con el dedo: el idioma y las redes crecen hasta los 44 px. */
   .menu .idiomas a {
@@ -459,9 +460,6 @@
     .menu-enlace {
       gap: 0.5rem;
       padding-block: 1rem;
-    }
-    .menu-pie {
-      padding-top: 1.25rem;
     }
     .menu-pie > .menu-fila {
       min-height: 3.5rem;
@@ -632,8 +630,12 @@
     transition-duration: 180ms;
     transition-timing-function: var(--curva-entra);
   }
+  /* Sin fundido, pero por el mismo camino que el cierre con el aspa: el <dialog> sigue saliendo de la capa superior
+     con su transición (de un milisegundo), que es como Safari del iPhone deja la página de debajo utilizable. */
   .menu[data-directo] {
-    transition: none;
+    transition:
+      display 1ms allow-discrete,
+      overlay 1ms allow-discrete;
   }
   .menu[open] .menu-fila {
     transition:

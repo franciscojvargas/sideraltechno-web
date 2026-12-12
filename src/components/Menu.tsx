@@ -19,11 +19,19 @@ const Rayas = () => (
   </span>
 );
 
+/**
+ * Con el menú abierto, la página de debajo no se desplaza: lo dice un atributo en <html> (globals.css) que se pone al
+ * abrir y se quita aquí. Antes lo deducía el CSS de que el menú estuviera abierto (`html:has(.menu[open])`), y en Safari
+ * del iPhone la página se quedaba bloqueada cuando el menú se cerraba de cualquier forma que no fuera el aspa.
+ */
+const soltarPagina = () => document.documentElement.removeAttribute("data-menu");
+
 /** `directo`: sin fundido de salida, cuando lo que viene detrás es otra página. */
 function cerrar(d: HTMLDialogElement | null, directo = false) {
   if (!d?.open) return;
   if (directo) d.dataset.directo = "";
   d.close();
+  soltarPagina();
 }
 
 /**
@@ -41,6 +49,7 @@ export function Menu({ textos, marca, children }: Props) {
     if (!d || d.open) return;
     delete d.dataset.directo;
     d.showModal();
+    document.documentElement.setAttribute("data-menu", "");
     // El foco, al botón de cerrar: ocupa el sitio del que se acaba de pulsar.
     cierre.current?.focus();
     setAbierto(true);
@@ -73,6 +82,17 @@ export function Menu({ textos, marca, children }: Props) {
     alVolver.current = soltar;
   };
   useEffect(() => () => alVolver.current?.(), []);
+
+  // La página nunca se queda bloqueada sin menú: si se vuelve a ella desde otra (también restaurada de la caché del
+  // navegador) o la cabecera se desmonta, y el menú no está abierto, se suelta.
+  useEffect(() => {
+    const repasar = () => !dialogo.current?.open && soltarPagina();
+    window.addEventListener("pageshow", repasar);
+    return () => {
+      window.removeEventListener("pageshow", repasar);
+      soltarPagina();
+    };
+  }, []);
 
   // Un enlace del menú que lleva a otra página de la web no lo cierra todavía: el menú espera a que la página llegue y
   // se va con ella (más abajo), sin que asome entre medias la página de la que se sale. El otro idioma y la página en
@@ -114,7 +134,9 @@ export function Menu({ textos, marca, children }: Props) {
         className="menu"
         aria-label={textos.titulo}
         onClose={() => {
-          // Cerrado, por lo que sea (el aspa, Esc, otra página): ya no queda nada pendiente de cerrar al volver.
+          // Cerrado, por lo que sea (el aspa, Esc, el gesto de «Atrás», otra página): la página vuelve a desplazarse y ya
+          // no queda nada pendiente de cerrar al volver.
+          soltarPagina();
           alVolver.current?.();
           setAbierto(false);
         }}
