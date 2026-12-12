@@ -51,7 +51,7 @@ noDicho:
   - "Qué marca o modelo de limitador llevan las salas: sin fuente, no se dice."
 preguntasAbiertas:
   - "¿En qué sala te ha saltado el limitador? Es el dato que falta."
-relacionados: [oido, rojo, bombo]
+relacionados: [oido, rojo, bombo, omen]
 cuentas: []
 en:
   titulo: "Why does the sound cut out in a techno set?"
