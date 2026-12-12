@@ -26,7 +26,8 @@ const TOPE = {
   // regiones) y la hoja de la Ruta. Las demás hojas de detalle se piden de una en una, al acercarse a cada lugar.
   // La página lleva todos los lugares con vídeo (para el mapa y para la lista de debajo): crece unos 0,15 KiB con cada uno.
   mapa: 26 * KIB,
-  cssMapa: 48_000,
+  // Subió de 48 000 a 49 000 B con «la Ruta año a año» (dic-2026).
+  cssMapa: 49_000,
   atlas: 90 * KIB,
   hojaRuta: 120 * KIB,
   hojaDetalle: 40 * KIB,

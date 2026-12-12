@@ -20,6 +20,8 @@ lugar:
   pais: España
   lat: 39.25193
   lon: -0.27126
+  # Abre en verano de 1980 como Chocolate Cream (cifras).
+  abre: 1980
 etiquetas: [chocolate, chocolate cream, les palmeres, sueca, valència, ruta del bakalao, ruta destroy, albufera, hansel y gretel, nacho moscardó, toni el gitano, josé conca, catedral de la música, barraca]
 guion:
   - { clave: gancho, texto: "¿Una discoteca dentro de la casita de Hansel y Gretel?" }

@@ -20,6 +20,8 @@ lugar:
   pais: España
   lat: 39.25492
   lon: -0.26663
+  # El club celebra 1965; el archivo de Sueca guarda un proyecto de 1968 (noDicho).
+  abre: { desde: 1965, hasta: 1968 }
 etiquetas: [barraca, les palmeres, sueca, valència, ruta destroy, ruta del bakalao, albert piron, arxiu municipal de sueca, juan santamaría, carlos simó, vicente pizcueta, barraqueros, el circo, caballito]
 guion:
   - { clave: gancho, texto: "Barraca. La reina de la Ruta que empezó en una casa de paja." }

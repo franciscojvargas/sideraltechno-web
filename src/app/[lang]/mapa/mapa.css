@@ -155,6 +155,11 @@
     width: 1.5rem;
     height: 1.5rem;
   }
+  /* En «año a año»: a trazos, el club del que no se sabe seguro si ese año ya había abierto. */
+  .marca[data-epoca="dudoso"] .marca-punto {
+    background: var(--carbon);
+    border: 2px dashed var(--blanco);
+  }
   .marca[data-abierto] .marca-punto {
     background: var(--rojo);
     border-color: var(--rojo);
@@ -195,6 +200,11 @@
     z-index: 1;
   }
   /* Fuera de la vista: el mapa la deja en el borde, sin verse ni tocarse, para que el tabulador la alcance sin mover la página. */
+  /* Y apagado, el que ese año aún no había abierto o no tiene fechas en su ficha. (Antes que la regla de las marcas
+     que no se ven, que tiene que ganar.) */
+  .marca[data-epoca="apagado"] {
+    opacity: 0.3;
+  }
   .marca[data-fuera] {
     opacity: 0;
     pointer-events: none;
@@ -241,7 +251,7 @@
     border-top: 1px solid var(--linea);
   }
   /* El recorrido: un botón para empezarlo y, ya en marcha, club anterior, «2 de 4», club siguiente y salir. */
-  .mapa-recorrido > button:only-child,
+  .mapa-recorrido > button[data-texto],
   .mapa-zonas > button {
     padding-inline: 0.875rem;
     font-size: 0.6875rem;
@@ -261,6 +271,19 @@
   .mapa-recorrido > :last-child:not(:only-child) {
     border-left: 1px solid var(--linea);
   }
+  /* «Año a año», en la misma caja: el año, el deslizador (del sistema, en rojo) y salir. */
+  .mapa-recorrido > p:first-child {
+    padding-left: 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .mapa-recorrido > input {
+    width: clamp(7rem, 36vw, 14rem);
+    height: 2.75rem;
+    margin-inline: 0.625rem;
+    accent-color: var(--rojo);
+    cursor: pointer;
+  }
   .mapa-botones > button[aria-disabled],
   .mapa-recorrido > button[aria-disabled] {
     color: var(--gris-2);
@@ -268,6 +291,7 @@
   }
   .mapa-botones > button:focus-visible,
   .mapa-recorrido > button:focus-visible,
+  .mapa-recorrido > input:focus-visible,
   .mapa-zonas > button:focus-visible {
     outline-offset: -2px;
   }
@@ -332,6 +356,13 @@
   }
   .mapa-tarjeta:focus-visible {
     outline-offset: -2px;
+  }
+  /* En el móvil, el panel de «año a año» no pasa de media altura del mapa: lo que cuenta ese año se desliza dentro,
+     y arriba queda sitio para la Ruta. */
+  @media (width < 48rem) {
+    .mapa-tarjeta[data-ano] {
+      max-height: 46%;
+    }
   }
   @media (width >= 48rem) {
     .mapa-tarjeta {

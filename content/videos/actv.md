@@ -21,6 +21,9 @@ lugar:
   pais: España
   lat: 39.4730
   lon: -0.3251
+  # Las fuentes no coinciden (noDicho): abre entre 1985 y 1988 y cierra entre 1996 y 1999.
+  abre: { desde: 1985, hasta: 1988 }
+  cierra: { desde: 1996, hasta: 1999 }
 etiquetas: [actv, termas victoria, akuarela playa, malvarrosa, cabanyal, valència, ruta del bakalao, julio andújar, quique company, casablanca, balneario, años 80]
 guion:
   - { clave: gancho, texto: "ACTV: ¿una discoteca de la Ruta dentro de un balneario?" }
