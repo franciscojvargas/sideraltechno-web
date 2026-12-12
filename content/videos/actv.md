@@ -15,6 +15,7 @@ instagram: DfKKy_WTTKY
 tiktok: "7702812046424821014"
 lugar:
   nombre: Termas Victoria (hoy Akuarela Playa)
+  rotulo: ACTV
   municipio: València
   provincia: Valencia
   pais: España

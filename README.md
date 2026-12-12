@@ -24,6 +24,7 @@ Una web estática con [Next.js](https://nextjs.org) y [Tailwind CSS](https://tai
 ```
 content/videos/   un fichero Markdown por vídeo: datos, cifras, fuentes y texto
 public/portadas/  la portada de cada vídeo
+public/mapas/     el mapa base de /mapa y el minimapa de la portada (los genera `npm run mapa` con datos de OpenStreetMap)
 src/              la web
 src/lib/textos.ts los textos de la interfaz en cada idioma
 tests/            pruebas del contenido y del repositorio
@@ -38,6 +39,14 @@ La portada lleva en su HTML solo los 24 vídeos más recientes, así que pesa lo
 que solo descarga quien los usa: `/catalogo.json` (las tarjetas) y `/indice.json` (el texto de cada ficha, para buscar).
 Los filtros quedan en la URL (`/?tema=club&orden=antiguos`), así que se pueden compartir.
 Sin JavaScript, «Ver más» lleva a `/pagina/2`, `/pagina/3`…, páginas estáticas con su paginación.
+
+### El mapa de la Ruta
+
+`/mapa` dibuja la Ruta del Bakalao con el estilo de los vídeos (un plano de líneas sobre negro) y marca los clubes que ya tienen vídeo.
+Se mueve, se amplía (pellizco, rueda, doble toque, botones o teclado) y cada club abre una tarjeta con sus vídeos y el enlace a su ficha.
+No usa servicios de mapas de terceros: el dibujo es un `<canvas>` propio y los datos, un fichero estático generado desde OpenStreetMap.
+**El mapa se llena solo**: sale en él cada ficha que lleve la etiqueta `ruta del bakalao` y las coordenadas del club (`lugar.lat` y `lugar.lon`).
+No es una lista cerrada de la Ruta, y la página lo dice. Sin JavaScript queda la lista de vídeos de la Ruta.
 
 ### Idiomas
 
@@ -61,4 +70,6 @@ Si encuentras un fallo de seguridad, escríbenos al correo de arriba (también e
 
 © 2026 Sideral Techno. El código, los textos y las portadas son de Sideral Techno; todos los derechos reservados.
 Las imágenes de terceros se usan con permiso o con licencia libre, y el crédito de cada una está en la página de su vídeo.
-Mapas © colaboradores de OpenStreetMap (ODbL). La voz de los vídeos está generada con IA y etiquetada como tal.
+Mapas © colaboradores de OpenStreetMap (ODbL). El mapa base de `public/mapas/` es una base de datos derivada de OpenStreetMap
+y se distribuye con su misma licencia, la [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+La voz de los vídeos está generada con IA y etiquetada como tal.

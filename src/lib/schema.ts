@@ -47,11 +47,13 @@ const CorreccionSchema = z.object({
 
 const LugarSchema = z.object({
   nombre: z.string().min(1),
+  /** El nombre corto del club en el mapa de la Ruta, si no es `nombre` (ACTV estaba en las Termas Victoria). */
+  rotulo: z.string().min(1).max(24).optional(),
   municipio: z.string().optional(),
   provincia: z.string().optional(),
   pais: z.string().optional(),
-  lat: z.number().optional(),
-  lon: z.number().optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lon: z.number().min(-180).max(180).optional(),
   aproximado: z.boolean().optional(),
 });
 

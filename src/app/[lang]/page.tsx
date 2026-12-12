@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { Buscador } from "@/components/Buscador";
+import { MapaEnPortada } from "@/components/MapaEnPortada";
 import { Pagina } from "@/components/Pagina";
 import { SeguirInstagram } from "@/components/Redes";
 import { POR_PAGINA, pagina, temas } from "@/lib/catalogo";
-import { enIdioma, tarjeta, todosLosVideos, videosPublicados } from "@/lib/content";
+import { enIdioma, lugaresDelMapa, tarjeta, todosLosVideos, videosDeLaRuta, videosPublicados } from "@/lib/content";
 import { idiomaActual, idiomaDesconocido } from "@/lib/idioma-actual";
 import { IDIOMAS, ruta } from "@/lib/idiomas";
 import { MOSTRAR_BORRADORES, SITIO, jsonLd } from "@/lib/sitio";
@@ -14,12 +15,17 @@ import { TEXTOS } from "@/lib/textos";
 import { TIPOS_VIDEO } from "@/lib/tipos";
 import { A_FICHA, COMPARTE, portada } from "@/lib/transiciones";
 import "./indice.css";
+import "./portada.css";
 
 export default async function Inicio() {
   if (await idiomaDesconocido()) notFound();
   const idioma = await idiomaActual();
   const t = TEXTOS[idioma];
-  const videos = (MOSTRAR_BORRADORES ? todosLosVideos() : videosPublicados()).map((v) => enIdioma(v, idioma));
+  const originales = MOSTRAR_BORRADORES ? todosLosVideos() : videosPublicados();
+  const videos = originales.map((v) => enIdioma(v, idioma));
+  // La puerta al mapa de la Ruta: los mismos clubes y la misma cuenta que su página.
+  const ruteros = videosDeLaRuta(originales);
+  const clubes = lugaresDelMapa(ruteros, idioma);
   const [ultimo] = videos;
   const tarjetas = videos.map((v) => tarjeta(v, idioma));
   // La portada lleva solo la primera tanda: pesa lo mismo con 50 vídeos que con 500. El resto llega con «Ver más»
@@ -92,6 +98,8 @@ export default async function Inicio() {
           </div>
         )}
       </section>
+
+      {clubes.length > 0 && <MapaEnPortada idioma={idioma} lugares={clubes} videos={ruteros.length} />}
 
       <Buscador
         inicial={primera}

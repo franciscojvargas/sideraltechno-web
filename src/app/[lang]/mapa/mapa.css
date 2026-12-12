@@ -1,0 +1,499 @@
+/* Estilos del mapa de la Ruta (/mapa). Aparte de globals.css, como los del índice: el CSS va en línea en cada página
+   y solo esta los necesita. El mismo orden de capas que Tailwind, por si este fichero llega antes que globals.css. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Título a la izquierda y, en pantallas anchas, la entradilla a su derecha: el mapa empieza cuanto antes. */
+  .mapa-cabeza {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 1.5rem;
+  }
+  .mapa-intro {
+    max-width: 30rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(242, 242, 236, 0.9);
+    text-wrap: pretty;
+  }
+  @media (width >= 64rem) {
+    .mapa-cabeza {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+      align-items: end;
+      gap: 4rem;
+      padding-block: 1rem 2.5rem;
+    }
+    .mapa-intro {
+      font-size: 1.125rem;
+    }
+  }
+  .mapa-nota {
+    margin-top: 1.25rem;
+    max-width: 40rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--gris);
+  }
+
+  /* El mapa: en el móvil va de borde a borde. Nunca llena la pantalla (ni con el móvil tumbado): siempre quedan, fuera de
+     la cabecera, unos 4 rem de página por donde desplazarla con el dedo, porque dentro del mapa el dedo mueve el mapa. */
+  .mapa {
+    position: relative;
+    height: min(clamp(22rem, 66svh, 44rem), calc(100svh - 9rem));
+    margin-inline: calc(var(--margen) * -1);
+    /* clip y no hidden (que queda para navegadores antiguos): una caja recortada con hidden se puede desplazar por
+       programa, y el navegador lo haría para enseñar una marca que recibe el foco. */
+    overflow: hidden;
+    overflow: clip;
+    border-block: 1px solid var(--linea);
+    isolation: isolate;
+  }
+  @media (width >= 48rem) {
+    .mapa {
+      height: min(clamp(28rem, calc(100svh - 21rem), 56rem), calc(100svh - 10rem));
+      margin-inline: 0;
+      border: 1px solid var(--linea);
+      border-radius: 2px;
+    }
+  }
+
+  /* touch-action: none: el arrastre y el pellizco son del mapa, no de la página. */
+  .mapa-superficie {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: grab;
+  }
+  .mapa-superficie[data-arrastra] {
+    cursor: grabbing;
+  }
+  .mapa-superficie:focus-visible {
+    outline-offset: -2px;
+  }
+  .mapa-superficie > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mapa-marcas {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  /* Cada club: un botón de 44 px con el punto en el centro (el del mapa, macizo; aproximado, hueco, como en los vídeos)
+     y el rótulo a un lado. La posición se la pone el mapa con transform. */
+  .marca {
+    position: absolute;
+    left: -1.375rem;
+    top: -1.375rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 9999px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .marca-punto {
+    display: grid;
+    place-items: center;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    border-radius: 9999px;
+    background: var(--blanco);
+    /* Un filo de carbón lo despega de las líneas que tiene debajo. */
+    box-shadow: 0 0 0 3px var(--carbon);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--carbon);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .marca[data-aproximado] .marca-punto {
+    background: var(--carbon);
+    border: 2px solid var(--blanco);
+  }
+  /* Varios clubes juntos: el punto crece y dice cuántos. */
+  .marca[data-n] .marca-punto {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .marca[data-abierto] .marca-punto {
+    background: var(--rojo);
+    border-color: var(--rojo);
+  }
+  .marca-rotulo {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 14px);
+    transform: translateY(-50%);
+    display: grid;
+    gap: 0.3125rem;
+    text-align: left;
+    padding: 0.4375rem 0.5625rem;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: var(--carbon);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--blanco);
+    transition: border-color 0.2s ease;
+  }
+  .marca[data-lado="izq"] .marca-rotulo {
+    left: auto;
+    right: calc(50% + 14px);
+  }
+  /* Sin sitio para el rótulo: se esconde, pero sigue midiendo (por si cabe a otra escala). */
+  .marca[data-lado="no"] .marca-rotulo {
+    visibility: hidden;
+  }
+  .marca[data-abierto] .marca-rotulo {
+    border-color: var(--blanco);
+  }
+  .marca[data-abierto] {
+    z-index: 1;
+  }
+  /* Fuera de la vista: el mapa la deja en el borde, sin verse ni tocarse, para que el tabulador la alcance sin mover la página. */
+  .marca[data-fuera] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .marca:focus-visible {
+    outline: none;
+  }
+  .marca:focus-visible .marca-punto {
+    outline: 2px solid var(--rojo);
+    outline-offset: 4px;
+  }
+
+  .mapa-botones {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: var(--carbon);
+  }
+  .mapa-botones > button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--blanco);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  }
+  .mapa-botones > button + button {
+    border-top: 1px solid var(--linea);
+  }
+  .mapa-botones > button[aria-disabled] {
+    color: var(--gris-2);
+    cursor: default;
+  }
+  .mapa-botones > button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .mapa-aviso {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.875rem 1.125rem;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: var(--carbon);
+    text-align: center;
+  }
+  .mapa-aviso.etiqueta {
+    line-height: 1.4;
+  }
+
+  /* «Ctrl + rueda para ampliar», un momento, cuando la rueda pasa sobre el mapa sin que se esté usando. */
+  .mapa-pista {
+    position: absolute;
+    left: 50%;
+    top: 1rem;
+    transform: translateX(-50%);
+    padding: 0.5rem 0.75rem;
+    border-radius: 2px;
+    background: var(--blanco);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--carbon);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .mapa-pista[data-visible] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* La tarjeta del club: abajo, a todo lo ancho en el móvil y en la esquina en pantallas anchas. Con un solo vídeo, la
+     portada va a la izquierda de todo y la tarjeta ocupa lo mínimo; con varios (Barraca), una fila por vídeo. */
+  .mapa-tarjeta {
+    --miniatura: 4.5rem;
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    /* Por larga que sea (varios vídeos, o dos clubes pared con pared), arriba queda una franja de mapa con la marca. */
+    max-height: calc(100% - 5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+    background: var(--carbon);
+    box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.65);
+  }
+  .mapa-tarjeta:focus-visible {
+    outline-offset: -2px;
+  }
+  @media (width >= 48rem) {
+    .mapa-tarjeta {
+      left: 1rem;
+      right: auto;
+      bottom: 1rem;
+      width: 23rem;
+      max-height: calc(100% - 2rem);
+      padding: 1rem;
+    }
+  }
+  /* Dos clubes pared con pared comparten tarjeta: uno debajo del otro. */
+  .mapa-club + .mapa-club {
+    margin-top: 0.875rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--linea);
+  }
+  .mapa-tarjeta-cabeza {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .mapa-cerrar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.625rem -0.625rem -0.5rem 0;
+    border-radius: 9999px;
+    color: var(--gris);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+  .mapa-video {
+    display: grid;
+    grid-template-columns: var(--miniatura) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.875rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--linea);
+  }
+  .mapa-miniatura {
+    display: block;
+    width: var(--miniatura);
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--carbon-2);
+  }
+  .mapa-miniatura > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+  }
+  .mapa-video-texto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .mapa-video-titulo {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .mapa-video .boton {
+    padding: calc(0.65rem - 1px) calc(0.95rem - 1px);
+    font-size: 0.75rem;
+  }
+  .mapa-video:focus-visible {
+    outline-offset: 4px;
+  }
+  /* Varios vídeos: portadas más pequeñas, para que la tarjeta no se coma el mapa. */
+  .mapa-tarjeta:not([data-uno]) {
+    --miniatura: 3.5rem;
+  }
+  /* Un solo vídeo: su portada ocupa el alto de la tarjeta y el nombre, el título y el botón van a su derecha. */
+  .mapa-tarjeta[data-uno] {
+    min-height: calc(var(--miniatura) * 16 / 9 + 1.5rem + 2px);
+    padding-left: calc(var(--miniatura) + 1.625rem);
+  }
+  .mapa-tarjeta[data-uno] .mapa-video {
+    display: block;
+    margin-top: 0.625rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .mapa-tarjeta[data-uno] .mapa-miniatura {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+  }
+  @media (width >= 48rem) {
+    .mapa-tarjeta[data-uno] {
+      min-height: calc(var(--miniatura) * 16 / 9 + 2rem + 2px);
+      padding-left: calc(var(--miniatura) + 2rem);
+    }
+    .mapa-tarjeta[data-uno] .mapa-miniatura {
+      left: 1rem;
+      top: 1rem;
+    }
+  }
+
+  /* Bajo el mapa: la escala gráfica y la atribución de los datos, siempre a la vista (la tarjeta no las tapa). */
+  .mapa-leyenda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    color: var(--gris-2);
+  }
+  /* En el móvil la atribución ocupa dos líneas: alineada a la derecha y con aire entre ellas. */
+  .mapa-leyenda > a {
+    padding-block: 0.8125rem;
+    line-height: 1.6;
+    text-align: right;
+  }
+  .mapa-escala {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .mapa-escala > :first-child {
+    height: 0.3125rem;
+    border: 1px solid;
+    border-top: 0;
+  }
+
+  /* Sin JS no hay mapa que mover: se quita, con su leyenda, y queda la lista de vídeos de debajo. */
+  .mapa-sin-js {
+    display: none;
+    padding-block: 2.5rem;
+    border-block: 1px solid var(--linea);
+    color: var(--gris);
+  }
+  @media (scripting: none) {
+    .mapa-bloque,
+    .mapa-intro,
+    .mapa-nota {
+      display: none;
+    }
+    .mapa-sin-js {
+      display: block;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .marca:active .marca-punto {
+      transform: scale(0.85);
+    }
+    .mapa-botones > button:not([aria-disabled]):active,
+    .mapa-cerrar:active {
+      opacity: 0.6;
+    }
+    .mapa-video:active .boton {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .marca:hover .marca-punto {
+      transform: scale(1.25);
+    }
+    .marca:hover .marca-rotulo {
+      border-color: var(--gris-2);
+    }
+    .marca[data-abierto]:hover .marca-rotulo {
+      border-color: var(--blanco);
+    }
+    .mapa-botones > button:not([aria-disabled]):hover,
+    .mapa-cerrar:hover {
+      color: var(--blanco);
+      background: rgba(242, 242, 236, 0.08);
+    }
+    .mapa-video:hover .boton {
+      background: var(--rojo);
+    }
+    .mapa-video:hover .boton svg {
+      transform: translateX(3px);
+    }
+  }
+
+  /* Alto contraste: el dibujo es claro sobre carbón y en un tema claro no se vería. El lienzo conserva su fondo oscuro,
+     y los puntos (que son fondos, y los fondos se pierden), sus colores. */
+  @media (forced-colors: active) {
+    .mapa-superficie > canvas {
+      forced-color-adjust: none;
+      background: var(--carbon);
+    }
+    .marca-punto {
+      forced-color-adjust: none;
+    }
+    .mapa-pista {
+      border: 1px solid;
+    }
+  }
+}
+
+/* Movimiento, solo tras un gesto y solo sin «reducir movimiento»: la tarjeta sube 8 px al abrirse y la pista de la rueda
+   se funde. Nada se anima al cargar: el aviso de carga, si llega a salir, aparece de golpe. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .mapa-tarjeta {
+      transition:
+        opacity 200ms cubic-bezier(0.2, 0, 0, 1),
+        transform 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .mapa-pista {
+      transition:
+        opacity 200ms ease,
+        visibility 200ms;
+    }
+    @starting-style {
+      .mapa-tarjeta {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@
     "dev": "next dev",
     "validar": "node scripts/validar.ts",
     "publicar": "node scripts/publicar.ts",
+    "mapa": "node scripts/mapa.ts",
     "prebuild": "node scripts/validar.ts",
     "build": "next build",
     "postbuild": "node scripts/tamanos.ts",

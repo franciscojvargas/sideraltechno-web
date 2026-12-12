@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const ultima = fechaISO(videos.map((v) => v.actualizado ?? v.publicado ?? "").sort().at(-1));
   return IDIOMAS.flatMap((idioma) => [
     { url: absoluta(ruta(idioma)), lastModified: ultima, changeFrequency: "weekly" as const, priority: 1, alternates: { languages: hreflang("/") } },
+    // El mapa cambia con cada vídeo de la Ruta; la fecha de la portada le vale.
+    { url: absoluta(ruta(idioma, "/mapa")), lastModified: ultima, changeFrequency: "weekly" as const, priority: 0.9, alternates: { languages: hreflang("/mapa") } },
     ...videos.map((v) => ({
       url: absoluta(ruta(idioma, `/videos/${v.id}`)),
       lastModified: fechaISO(v.actualizado ?? v.publicado),

@@ -3,6 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import type { Tarjeta } from "./catalogo.ts";
 import { type Idioma, IDIOMA_ORIGINAL } from "./idiomas.ts";
+import { type LugarMapa, ETIQUETA_RUTA, proyectar } from "./mapa.ts";
 import { VideoFrontmatterSchema, type Video, type VideoFrontmatter } from "./schema.ts";
 
 const RAIZ = path.join(process.cwd(), "content", "videos");
@@ -142,4 +143,54 @@ export function enIdioma(v: Video, idioma: Idioma): Video & { idiomaFicha: Idiom
     correcciones: v.correcciones.map((c, i) => ({ ...c, ...en.correcciones[i] })),
     creditos: en.creditos,
   };
+}
+
+/** Los vídeos de la Ruta del Bakalao: los que llevan su etiqueta. Con sitio o sin él (el de la carretera no tiene un punto). */
+export function videosDeLaRuta(videos: Video[]): Video[] {
+  return videos.filter((v) => v.etiquetas.some((e) => e.trim().toLowerCase() === ETIQUETA_RUTA));
+}
+
+/** Si la ficha sale en el mapa: es de la Ruta y su lugar tiene coordenadas. */
+export function enElMapa(v: Video): v is Video & { lugar: NonNullable<Video["lugar"]> & { lat: number; lon: number } } {
+  return v.lugar?.lat !== undefined && v.lugar.lon !== undefined && videosDeLaRuta([v]).length === 1;
+}
+
+/** Dos fichas a menos de esta distancia (km) hablan del mismo local. */
+const MISMO_SITIO = 0.03;
+
+/**
+ * Los clubes del mapa. Dos vídeos del mismo sitio (Barraca) son un solo punto con dos fichas; el nombre y el id son
+ * los del primero que se hizo. Salen por orden de importancia (más vídeos, y después el más reciente): si dos rótulos
+ * no caben, se queda el del primero. `videos` llega como en el índice, del más reciente al más antiguo.
+ */
+export function lugaresDelMapa(videos: Video[], idioma: Idioma): LugarMapa[] {
+  type EnMapa = Video & { lugar: { lat: number; lon: number } };
+  const sitios: { x: number; y: number; videos: EnMapa[] }[] = [];
+  for (const v of videos) {
+    if (!enElMapa(v)) continue;
+    const [x, y] = proyectar(v.lugar.lat, v.lugar.lon);
+    // A menos de 30 m es el mismo local, aunque dos fichas hayan apuntado sus coordenadas con un decimal distinto.
+    const sitio = sitios.find((s) => Math.hypot(s.x - x, s.y - y) < MISMO_SITIO);
+    if (sitio) sitio.videos.push(v);
+    else sitios.push({ x, y, videos: [v] });
+  }
+  return sitios
+    .sort((a, b) => b.videos.length - a.videos.length)
+    .map(({ videos: vs }) => {
+      const primero = vs.reduce((a, b) => (a.numero.localeCompare(b.numero) <= 0 ? a : b));
+      const lugar = primero.lugar;
+      const [x, y] = proyectar(lugar.lat, lugar.lon);
+      return {
+        id: primero.id,
+        rotulo: lugar.rotulo ?? lugar.nombre,
+        sitio: [lugar.municipio ?? lugar.nombre, lugar.provincia].filter(Boolean).join(", "),
+        x,
+        y,
+        ...(vs.some((v) => v.lugar.aproximado) && { aproximado: true as const }),
+        videos: vs.map((v) => {
+          const t = enIdioma(v, idioma);
+          return { id: v.id, titulo: t.titulo, ...(t.idiomaFicha !== idioma && { lang: t.idiomaFicha }) };
+        }),
+      };
+    });
 }

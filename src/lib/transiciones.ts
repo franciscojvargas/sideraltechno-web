@@ -5,7 +5,7 @@
 /** Hacia una ficha: tarjetas de la rejilla, portadas del héroe, relacionados y el vídeo de una corrección. */
 export const A_FICHA = ["a-ficha"];
 
-/** Hacia la portada o el índice: el logotipo, la miga «Vídeos», «Ver todos» y la paginación. */
+/** Hacia la portada, el índice o el mapa: el logotipo, la navegación, la miga «Vídeos», «Ver todos» y la paginación. */
 export const A_PORTADA = ["a-portada"];
 
 /**

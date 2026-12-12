@@ -288,7 +288,8 @@ export function Buscador({ inicial, total, temas, excepto, catalogo: urlCatalogo
                 </span>
                 {visibles.length} {t.de} {n}
               </p>
-              <a href={siguiente} onClick={verMas} className="boton-secundario border-blanco/35 py-[0.9rem] text-[0.8125rem] font-bold">
+              {/* data-aqui: con JS no cambia de página (carga más tarjetas aquí), así que la línea de carga de la cabecera no sale. */}
+              <a href={siguiente} onClick={verMas} data-aqui="" className="boton-secundario border-blanco/35 py-[0.9rem] text-[0.8125rem] font-bold">
                 {t.verMas}
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
               </a>
