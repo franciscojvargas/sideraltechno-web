@@ -57,6 +57,9 @@ No es una lista cerrada de ninguna escena, y la página lo dice. Sin JavaScript 
 La web se lee entera en español (`/`) y en inglés (`/en`): interfaz, fichas, metadatos, imágenes para redes y canal RSS (`/feed.xml` y `/en/feed.xml`).
 Cada ficha lleva su traducción en el bloque `en` (título, serie, resumen, texto, cifras, créditos y correcciones); las fuentes y los enlaces son los del original.
 Un vídeo publicado sin traducción no pasa la validación. Cada página declara sus alternativas (`hreflang`) y el sitemap también.
+`npm run traducir -- <id>` redacta un borrador de esa traducción con Claude (la API de Anthropic) para revisarlo a mano: se lanza en
+local al preparar una ficha, comprueba que no falte ni sobre nada (cifras, créditos, enlaces, longitud del resumen) y, con
+`--escribir`, lo pone en la ficha. La web publicada no llama a ningún modelo: sigue siendo estática.
 Los textos de la interfaz están en `src/lib/textos.ts`; las pruebas comprueban que no falte ninguna clave.
 
 ```bash
@@ -64,6 +67,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run comprobar  # validación, tipos, lint y pruebas
 npm run build
+npm run traducir -- <id>   # borrador en inglés de una ficha (necesita ANTHROPIC_API_KEY; ver .env.example)
 ```
 
 ## Seguridad
