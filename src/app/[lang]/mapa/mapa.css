@@ -177,20 +177,30 @@
     outline-offset: 4px;
   }
 
-  .mapa-botones {
+  /* Los mandos sobre el mapa: arriba a la derecha, ampliar, reducir y recolocar; arriba a la izquierda, el recorrido. */
+  .mapa-botones,
+  .mapa-recorrido {
     position: absolute;
     top: 0.75rem;
-    right: 0.75rem;
     display: flex;
-    flex-direction: column;
     border: 1px solid var(--linea);
     border-radius: 2px;
     background: var(--carbon);
   }
-  .mapa-botones > button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
+  .mapa-botones {
+    right: 0.75rem;
+    flex-direction: column;
+  }
+  .mapa-recorrido {
+    left: 0.75rem;
+  }
+  .mapa-botones > button,
+  .mapa-recorrido > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.75rem;
     height: 2.75rem;
     color: var(--blanco);
     cursor: pointer;
@@ -199,11 +209,33 @@
   .mapa-botones > button + button {
     border-top: 1px solid var(--linea);
   }
-  .mapa-botones > button[aria-disabled] {
+  /* El recorrido: un botón para empezarlo y, ya en marcha, club anterior, «2 de 4», club siguiente y salir. */
+  .mapa-recorrido > button:only-child {
+    padding-inline: 0.875rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .mapa-recorrido > p {
+    display: flex;
+    align-items: center;
+    padding-inline: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--blanco);
+  }
+  .mapa-recorrido > :last-child:not(:only-child) {
+    border-left: 1px solid var(--linea);
+  }
+  .mapa-botones > button[aria-disabled],
+  .mapa-recorrido > button[aria-disabled] {
     color: var(--gris-2);
     cursor: default;
   }
-  .mapa-botones > button:focus-visible {
+  .mapa-botones > button:focus-visible,
+  .mapa-recorrido > button:focus-visible {
     outline-offset: -2px;
   }
 
@@ -427,6 +459,7 @@
       transform: scale(0.85);
     }
     .mapa-botones > button:not([aria-disabled]):active,
+    .mapa-recorrido > button:not([aria-disabled]):active,
     .mapa-cerrar:active {
       opacity: 0.6;
     }
@@ -447,6 +480,7 @@
       border-color: var(--blanco);
     }
     .mapa-botones > button:not([aria-disabled]):hover,
+    .mapa-recorrido > button:not([aria-disabled]):hover,
     .mapa-cerrar:hover {
       color: var(--blanco);
       background: rgba(242, 242, 236, 0.08);

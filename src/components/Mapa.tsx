@@ -15,6 +15,7 @@ import {
   type Vista,
   AIRE_ROTULO,
   K_MAX,
+  K_RECORRIDO,
   PARAMETRO_LUGAR,
   RADIO_GRUPO,
   aMapa,
@@ -33,6 +34,7 @@ import {
   kMinima,
   limitar,
   lugarDeUrl,
+  paradas,
   proyectar,
 } from "@/lib/mapa";
 import { pedirMapaBase } from "@/lib/mapa-base";
@@ -51,7 +53,7 @@ type Props = {
 /** Lo que el componente le pide al motor del mapa (que vive en un efecto, con el lienzo y los gestos). */
 type Motor = {
   elegir: (g: Grupo) => void;
-  encajar: (id: string, animado: boolean) => void;
+  encajar: (id: string, animado: boolean, kMinima?: number) => void;
   ampliar: (factor: number) => void;
   mover: (dx: number, dy: number) => void;
   restablecer: () => void;
@@ -97,6 +99,9 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
   const [lento, setLento] = useState(false);
   /** Los clubes que no se separan ni de cerca comparten marca y tarjeta (casi siempre, cada club va solo). */
   const fijos = useMemo(() => conjuntos(lugares), [lugares]);
+  /** El recorrido: club a club, de norte a sur. La parada en la que se está es la del club abierto. */
+  const etapas = useMemo(() => paradas(lugares), [lugares]);
+  const [enRecorrido, setEnRecorrido] = useState(false);
 
   const id = useId();
   const superficie = useRef<HTMLDivElement>(null);
@@ -109,8 +114,13 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
   // La vista sobrevive a que Next esconda la página al navegar (Activity): al volver, el mapa sigue donde estaba.
   const guardada = useRef<Vista | null>(null);
   const abiertoAhora = useRef<string | null>(null);
-  /** Cómo se abre la tarjeta: tras un gesto (el foco pasa a ella y el mapa se desliza) o desde la URL (ni lo uno ni lo otro). */
-  const apertura = useRef({ foco: false, animado: false });
+  /**
+   * Cómo se abre la tarjeta: tras un gesto (el foco pasa a ella y el mapa se desliza) o desde la URL (ni lo uno ni lo otro).
+   * En el recorrido el foco se queda en sus botones y el mapa se acerca, como poco, a la escala de una parada.
+   */
+  const apertura = useRef({ foco: false, animado: false, kMinima: 0 });
+  const siguiente = useRef<HTMLButtonElement>(null);
+  const comienzo = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const sup = superficie.current;
@@ -285,14 +295,14 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       return { ...MARGEN, izquierda: r.right - s.left + 24 };
     };
 
-    const encajar = (lugar: string, animado: boolean) => {
+    const encajar = (lugar: string, animado: boolean, kMinima = 0) => {
       const l = porId.get(lugar);
       if (!l || !vista || !tam.ancho) return;
       // Si a esta escala el club se confunde con un vecino, el mapa se acerca hasta separarlos (de los que se pueden separar).
       const suyo = conjuntoDe.get(l.id);
       const vecino = Math.min(...lugares.filter((o) => conjuntoDe.get(o.id) !== suyo).map((o) => Math.hypot(o.x - l.x, o.y - l.y)));
       const separa = vecino > 0 && Number.isFinite(vecino) ? Math.min(K_MAX, (RADIO_GRUPO * 1.6) / vecino) : vista.k;
-      const k = Math.max(vista.k, separa);
+      const k = Math.max(vista.k, separa, Math.min(K_MAX, kMinima));
       const m = margenConTarjeta();
       // Si ya se ve entero (con su rótulo) y la tarjeta no lo tapa, el mapa no se mueve.
       const [px, py] = aPantalla(vista, tam, [l.x, l.y]);
@@ -302,7 +312,8 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       const tapado = t !== undefined && px + 120 > t.left - s.left && px - 24 < t.right - s.left && py + 24 > t.top - s.top && py - 24 < t.bottom - s.top;
       if (k === vista.k && aLaVista && !tapado) return;
       const destino = centrar([l.x, l.y], k, tam, m);
-      if (animado) animar(destino, [l.x, l.y], 320);
+      // De una parada del recorrido a la siguiente hay más camino: el vuelo dura lo máximo que dura algo aquí.
+      if (animado) animar(destino, [l.x, l.y], kMinima ? 400 : 320);
       else {
         vuelo = inercia = null;
         fijar(destino);
@@ -334,7 +345,7 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
         // La URL manda al llegar: /mapa?lugar=barraca abre el mapa en Barraca. Al volver con «Atrás» a un mapa que ya tenía
         // ese club abierto, nada se mueve; y si se vuelve por un enlace sin club, la URL se pone al día con la tarjeta.
         if (deUrl && deUrl.id !== abiertoAhora.current) {
-          apertura.current = { foco: false, animado: false };
+          apertura.current = { foco: false, animado: false, kMinima: 0 };
           setAbierto(deUrl.id);
           encajar(deUrl.id, false);
         } else if (!deUrl && abiertoAhora.current) escribirUrl(abiertoAhora.current);
@@ -502,6 +513,7 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       toque = { t: e.timeStamp, p };
       if (abiertoAhora.current) {
         setAbierto(null);
+        setEnRecorrido(false);
         escribirUrl(null);
       }
     };
@@ -597,7 +609,8 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
           const actual = abiertoAhora.current;
           // La misma tarjeta ya abierta: solo se vuelve a traer el club a la vista.
           if (actual && g.ids.includes(actual)) return encajar(actual, true);
-          apertura.current = { foco: true, animado: true };
+          // (En pleno recorrido, pulsar otro club es saltar a esa parada: el recorrido sigue desde él.)
+          apertura.current = { foco: true, animado: true, kMinima: 0 };
           setAbierto(g.ids[0]);
           escribirUrl(g.ids[0]);
           return;
@@ -664,9 +677,9 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
   useLayoutEffect(() => {
     abiertoAhora.current = abierto;
     if (!abierto) return;
-    const { foco, animado } = apertura.current;
-    apertura.current = { foco: false, animado: false };
-    motor.current?.encajar(abierto, animado);
+    const { foco, animado, kMinima } = apertura.current;
+    apertura.current = { foco: false, animado: false, kMinima: 0 };
+    motor.current?.encajar(abierto, animado, kMinima);
     // El foco, al enlace de la ficha: con el teclado, otro Intro la abre (y el lector de pantalla dice antes el nombre del club).
     if (foco) (tarjeta.current?.querySelector<HTMLElement>("a") ?? tarjeta.current)?.focus({ preventScroll: true });
   }, [abierto]);
@@ -679,9 +692,32 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
   const cerrar = (devolverFoco: boolean) => {
     const g = grupos.find((x) => abierto !== null && x.ids.includes(abierto));
     setAbierto(null);
+    setEnRecorrido(false);
     escribirUrl(null);
     if (devolverFoco && g) marcas.current.get(clave(g))?.focus({ preventScroll: true });
   };
+
+  // El recorrido. La parada actual sale del club abierto: si en pleno recorrido se pulsa otro club, se sigue desde él.
+  const paso = enRecorrido && abierto ? etapas.findIndex((c) => c.ids.includes(abierto)) : -1;
+  const irAParada = (n: number) => {
+    const parada = etapas[n];
+    if (!parada) return;
+    apertura.current = { foco: false, animado: true, kMinima: K_RECORRIDO };
+    setEnRecorrido(true);
+    setAbierto(parada.ids[0]);
+    escribirUrl(parada.ids[0]);
+  };
+  // Al empezar, el foco pasa al botón «siguiente»: con el teclado, el recorrido sigue con otro Intro.
+  const empezar = () => {
+    irAParada(0);
+    requestAnimationFrame(() => siguiente.current?.focus({ preventScroll: true }));
+  };
+  // Al salir con su botón, el foco vuelve al de empezar (ese botón desaparece con el recorrido).
+  const salir = () => {
+    cerrar(false);
+    requestAnimationFrame(() => comienzo.current?.focus({ preventScroll: true }));
+  };
+  const nombreDe = (n: number) => (etapas[n]?.ids ?? []).map((i) => nombres.get(i)?.rotulo).filter(Boolean).join(", ");
 
   const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape" && abierto) {
@@ -761,6 +797,34 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
           </div>
         </div>
         <p id={`${id}-ayuda`} className="sr-only">{t.ayuda}</p>
+
+        {etapas.length > 1 && (
+          <div className="mapa-recorrido" role="group" aria-label={t.recorrido}>
+            {paso < 0 ? (
+              <button ref={comienzo} type="button" onClick={empezar}>
+                {t.recorrer}
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+              </button>
+            ) : (
+              <>
+                <button type="button" aria-label={t.anterior} title={t.anterior} aria-disabled={paso === 0 || undefined} onClick={() => irAParada(paso - 1)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 6l-6 6 6 6" /></svg>
+                </button>
+                {/* aria-live: al cambiar de parada, el lector de pantalla dice el club y por cuál va. */}
+                <p className="etiqueta" aria-live="polite" aria-atomic="true">
+                  <span className="sr-only">{nombreDe(paso)}, </span>
+                  {paso + 1} {t.de} {etapas.length}
+                </p>
+                <button ref={siguiente} type="button" aria-label={t.siguiente} title={t.siguiente} aria-disabled={paso === etapas.length - 1 || undefined} onClick={() => irAParada(paso + 1)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" /></svg>
+                </button>
+                <button type="button" aria-label={t.salir} title={t.salir} onClick={salir}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="mapa-botones">
           <button type="button" aria-label={t.ampliar} title={t.ampliar} aria-disabled={tope === "max" || undefined} onClick={() => motor.current?.ampliar(2)}>
