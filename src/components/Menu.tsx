@@ -46,13 +46,43 @@ export function Menu({ textos, marca, children }: Props) {
     setAbierto(true);
   };
 
+  // Un enlace que saca del navegador (el correo, Instagram o TikTok en su aplicación) no cierra el menú en el mismo
+  // toque. En el móvil el navegador pasa a segundo plano justo entonces, y cerrar el menú en ese instante (con lo que la
+  // página de debajo vuelve a poder desplazarse) dejaba la página sin desplazamiento al volver. El menú se cierra cuando
+  // la página vuelve a verse; si no llega a ocultarse (un ordenador, o nadie atiende el enlace), al cabo de un segundo.
+  const alVolver = useRef<(() => void) | null>(null);
+  const cerrarAlVolver = () => {
+    alVolver.current?.();
+    const intentar = () => {
+      if (document.visibilityState !== "visible") return;
+      soltar();
+      // Un fotograma después, con la página ya pintándose otra vez; y con el fundido de siempre, como con el aspa.
+      requestAnimationFrame(() => cerrar(dialogo.current));
+    };
+    const reloj = setTimeout(intentar, 1000);
+    const soltar = () => {
+      clearTimeout(reloj);
+      document.removeEventListener("visibilitychange", intentar);
+      window.removeEventListener("pageshow", intentar);
+      window.removeEventListener("focus", intentar);
+      alVolver.current = null;
+    };
+    document.addEventListener("visibilitychange", intentar);
+    window.addEventListener("pageshow", intentar);
+    window.addEventListener("focus", intentar);
+    alVolver.current = soltar;
+  };
+  useEffect(() => () => alVolver.current?.(), []);
+
   // Un enlace del menú que lleva a otra página de la web no lo cierra todavía: el menú espera a que la página llegue y
-  // se va con ella (más abajo), sin que asome entre medias la página de la que se sale. Lo demás (el correo, el otro
-  // idioma, la página en la que ya se está) lo cierra en el acto. Next ya ha anulado el clic de sus navegaciones internas.
+  // se va con ella (más abajo), sin que asome entre medias la página de la que se sale. El otro idioma y la página en
+  // la que ya se está lo cierran en el acto. Next ya ha anulado el clic de sus navegaciones internas.
   const alPulsar = (e: MouseEvent<HTMLDialogElement>) => {
     const a = (e.target as Element).closest("a");
     if (!a) return;
-    const aOtraPagina = e.defaultPrevented && a.origin === window.location.origin && a.pathname !== window.location.pathname;
+    const fuera = (a.protocol !== "https:" && a.protocol !== "http:") || a.origin !== window.location.origin || a.target === "_blank";
+    if (fuera) return cerrarAlVolver();
+    const aOtraPagina = e.defaultPrevented && a.pathname !== window.location.pathname;
     if (!aOtraPagina) cerrar(dialogo.current, true);
   };
 
@@ -79,7 +109,17 @@ export function Menu({ textos, marca, children }: Props) {
       <button type="button" className="menu-boton sm:hidden" aria-label={textos.abrir} aria-haspopup="dialog" aria-expanded={abierto} onClick={abrir}>
         <Rayas />
       </button>
-      <dialog ref={dialogo} className="menu" aria-label={textos.titulo} onClose={() => setAbierto(false)} onClick={alPulsar}>
+      <dialog
+        ref={dialogo}
+        className="menu"
+        aria-label={textos.titulo}
+        onClose={() => {
+          // Cerrado, por lo que sea (el aspa, Esc, otra página): ya no queda nada pendiente de cerrar al volver.
+          alVolver.current?.();
+          setAbierto(false);
+        }}
+        onClick={alPulsar}
+      >
         <div className="cabecera marco flex items-center justify-between gap-4 pb-3">
           {marca}
           <button ref={cierre} type="button" className="menu-boton" aria-label={textos.cerrar} onClick={() => cerrar(dialogo.current)}>
