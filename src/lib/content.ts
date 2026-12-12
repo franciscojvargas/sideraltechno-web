@@ -111,7 +111,7 @@ export function urlInstagram(v: Video): string | undefined {
   return v.instagram ? `https://www.instagram.com/sideral_techno/reel/${v.instagram}/` : undefined;
 }
 export function urlTiktok(v: Video): string | undefined {
-  return v.tiktok ? `https://www.tiktok.com/@sideraltechno/video/${v.tiktok}` : undefined;
+  return v.tiktok ? `https://www.tiktok.com/@sideral_techno/video/${v.tiktok}` : undefined;
 }
 
 /** Lo que necesita una tarjeta de la rejilla (y el buscador para filtrarla). Sin campos vacíos: viaja en el catálogo JSON. */
