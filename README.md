@@ -46,6 +46,8 @@ Sin JavaScript, «Ver más» lleva a `/pagina/2`, `/pagina/3`…, páginas está
 Se abre en la Ruta del Bakalao, con sus clubes y un recorrido que va de uno a otro; alejándolo aparecen España y el mundo, con los demás
 lugares que ya tienen vídeo, y unos accesos rápidos llevan a cada zona (la Ruta, Ibiza, España, Berlín, todo).
 Se mueve, se amplía (pellizco, rueda, doble toque, botones o teclado) y cada lugar abre una tarjeta con sus vídeos y el enlace a su ficha.
+«Año a año» recorre la Ruta de 1980 a 1996: qué clubes habían abierto ya y qué cuentan las fichas de cada año. Las fechas salen de las
+fichas (`lugar.abre`, `lugar.cierra`) y, cuando las fuentes no coinciden, el club se dibuja como dudoso en vez de elegir un año.
 No usa servicios de mapas de terceros: el dibujo es un `<canvas>` propio y los datos, ficheros estáticos por niveles de detalle
 (el mundo y las regiones, de Natural Earth; Valencia y los alrededores de cada lugar, de OpenStreetMap), que se piden según hacen falta.
 **El mapa se llena solo**: sale en él cada ficha con coordenadas (`lugar.lat` y `lugar.lon`), y las que llevan la etiqueta

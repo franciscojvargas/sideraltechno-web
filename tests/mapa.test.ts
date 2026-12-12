@@ -1,9 +1,10 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { enElMapa, lugaresDelMapa, videosDeLaRuta, videosPublicados } from "../src/lib/content";
+import { enElMapa, hechosDeLaRuta, lugaresDelMapa, videosDeLaRuta, videosPublicados } from "../src/lib/content";
 import {
   type Atlas,
   type LugarMapa,
+  ANOS_RUTA,
   CAJA_BASE,
   CAJA_MINIMAPA,
   CAJA_RUTA,
@@ -19,6 +20,7 @@ import {
   aMapa,
   aPantalla,
   agrupar,
+  anoDeUrl,
   cajaDe,
   cajaDeZona,
   centrar,
@@ -32,6 +34,7 @@ import {
   esAtlas,
   escalaQueSepara,
   escalar,
+  estadoEn,
   geografico,
   kMinima,
   kmPorUnidad,
@@ -562,5 +565,74 @@ describe("los lugares del mapa salen de las fichas", () => {
     expect(en.map((l) => [l.id, l.x, l.y])).toEqual(lugares.map((l) => [l.id, l.x, l.y]));
     const titulos = new Map(videos.map((v) => [v.id, v.en?.titulo]));
     for (const l of en) for (const v of l.videos) expect(v.titulo).toBe(titulos.get(v.id));
+  });
+});
+
+describe("la Ruta año a año", () => {
+  const videos = videosPublicados();
+  const clubes = lugaresDelMapa(videos, "es").filter((l) => l.ruta);
+  const club = (id: string) => clubes.find((l) => l.id === id)!;
+  const anos = Array.from({ length: ANOS_RUTA[1] - ANOS_RUTA[0] + 1 }, (_, i) => ANOS_RUTA[0] + i);
+
+  it("un lugar pasa de no haber abierto a haber abierto, con la duda entre medias si las fuentes no coinciden", () => {
+    expect(estadoEn({}, 1985)).toBe("sin");
+    const seguro = { abre: [1984, 1984] as [number, number] };
+    expect([1983, 1984, 1996].map((a) => estadoEn(seguro, a))).toEqual(["antes", "abierto", "abierto"]);
+    // Entre la primera versión y la última, dudoso; el año de la última ya había abierto según todas.
+    const dudoso = { abre: [1985, 1988] as [number, number], cierra: [1996, 1999] as [number, number] };
+    expect([1984, 1985, 1987, 1988, 1995].map((a) => estadoEn(dudoso, a))).toEqual(["antes", "dudoso", "dudoso", "abierto", "abierto"]);
+    // El año en que cierra según la primera versión aún estuvo abierto; después, dudoso; pasada la última, cerrado.
+    expect([1996, 1997, 1999, 2000].map((a) => estadoEn(dudoso, a))).toEqual(["abierto", "dudoso", "dudoso", "cerrado"]);
+    const cerro = { abre: [1980, 1980] as [number, number], cierra: [1990, 1990] as [number, number] };
+    expect([1990, 1991].map((a) => estadoEn(cerro, a))).toEqual(["abierto", "cerrado"]);
+  });
+  it("los clubes de la Ruta llevan sus fechas, y dos fichas del mismo club dan la misma", () => {
+    expect(club("barraca").abre).toEqual([1965, 1968]);
+    expect(club("chocolate").abre).toEqual([1980, 1980]);
+    expect(club("spook").abre).toEqual([1984, 1984]);
+    expect(club("actv")).toMatchObject({ abre: [1985, 1988], cierra: [1996, 1999] });
+    // Año a año: Barraca y Chocolate desde el principio, Spook desde 1984 y ACTV, con duda, desde mediados de los ochenta.
+    const abiertos = (ano: number) => clubes.filter((l) => estadoEn(l, ano) === "abierto").map((l) => l.id).sort();
+    expect(abiertos(1980)).toEqual(["barraca", "chocolate"]);
+    expect(abiertos(1984)).toEqual(["barraca", "chocolate", "spook"]);
+    expect(clubes.filter((l) => estadoEn(l, 1986) === "dudoso").map((l) => l.id)).toEqual(["actv"]);
+    expect(abiertos(1988)).toEqual(["actv", "barraca", "chocolate", "spook"]);
+    const fichas = videos.filter((v) => v.lugar?.abre !== undefined);
+    for (const v of fichas) for (const otra of fichas) if (v.lugar!.lat === otra.lugar!.lat && v.lugar!.lon === otra.lugar!.lon) expect(otra.lugar!.abre, `${v.id} y ${otra.id}`).toEqual(v.lugar!.abre);
+  });
+  it("ninguna fecha es nueva: cada año de `abre` y `cierra` está ya en las cifras, el texto o lo no dicho de su ficha", () => {
+    const conFechas = videos.filter((v) => v.lugar?.abre !== undefined || v.lugar?.cierra !== undefined);
+    expect(conFechas.length).toBeGreaterThan(0);
+    for (const v of conFechas) {
+      const dicho = [...v.cifras.flatMap((c) => [c.dato, c.texto]), v.cuerpo, ...v.noDicho].join(" ");
+      const fechas = [v.lugar!.abre, v.lugar!.cierra].flatMap((e) => (e === undefined ? [] : typeof e === "number" ? [e] : [e.desde, e.hasta]));
+      for (const ano of fechas) expect(dicho, `${v.id}: ${ano}`).toContain(String(ano));
+    }
+  });
+  it("los hechos de cada año salen de las cifras de las fichas de la Ruta, en el idioma de la página", () => {
+    const es = hechosDeLaRuta(videos, "es");
+    const ruta = new Set(videosDeLaRuta(videos).map((v) => v.id));
+    expect(es.length).toBeGreaterThan(3);
+    for (const h of es) {
+      expect(ruta.has(h.id)).toBe(true);
+      expect(anos).toContain(h.ano);
+      const v = videos.find((x) => x.id === h.id)!;
+      const cifra = v.cifras.find((c) => c.texto === h.texto)!;
+      expect(cifra.dato, h.id).toContain(String(h.ano));
+    }
+    expect(es.map((h) => h.ano)).toEqual([...es.map((h) => h.ano)].sort((a, b) => a - b));
+    // Un club no repite año (dos fichas de Barraca hablan de 1980), y de 1984 habla Spook, no la ficha general.
+    expect(new Set(es.filter((h) => h.nombre).map((h) => `${h.ano} ${h.nombre}`)).size).toBe(es.filter((h) => h.nombre).length);
+    expect(es.filter((h) => h.ano === 1984).map((h) => h.nombre)).toEqual(["Spook"]);
+    const en = hechosDeLaRuta(videos, "en");
+    expect(en.map((h) => [h.ano, h.id])).toEqual(es.map((h) => [h.ano, h.id]));
+    expect(en.find((h) => h.ano === 1984)!.texto).not.toBe(es.find((h) => h.ano === 1984)!.texto);
+  });
+  it("el año de la URL solo vale si es uno de los que se recorren", () => {
+    const de = (q: string) => anoDeUrl(new URLSearchParams(q));
+    expect(de("ano=1984")).toBe(1984);
+    expect(de(`ano=${ANOS_RUTA[0]}`)).toBe(ANOS_RUTA[0]);
+    expect(de(`ano=${ANOS_RUTA[1]}`)).toBe(ANOS_RUTA[1]);
+    for (const q of ["", "ano=", "ano=1979", "ano=1997", "ano=84", "ano=1984.5", "ano=1984abc", "ano=<script>", "ano=-1984"]) expect(de(q)).toBeNull();
   });
 });

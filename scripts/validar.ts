@@ -31,6 +31,7 @@ try {
     if (v.relacionadosPendientes?.length) avisos.push(`relacionados aún sin publicar: ${v.relacionadosPendientes.join(", ")}`);
     // El mapa (/mapa) se llena con las fichas: las coordenadas del lugar y, para la Ruta, la etiqueta «ruta del bakalao».
     if (videosDeLaRuta([v]).length && v.tipo === "club" && !enElMapa(v)) avisos.push("es un club de la Ruta sin coordenadas (lugar.lat y lugar.lon): no saldrá en el mapa");
+    if (videosDeLaRuta([v]).length && v.tipo === "club" && enElMapa(v) && v.lugar.abre === undefined) avisos.push("es un club de la Ruta sin año de apertura (lugar.abre): en «año a año» saldrá apagado");
     if (enElMapa(v)) {
       const p = proyectar(v.lugar.lat, v.lugar.lon);
       if (!dentro(CAJA_BASE, p)) avisos.push("está fuera del mapa: amplía ENCUADRE (src/lib/mapa.ts) y lanza «npm run mapa»");

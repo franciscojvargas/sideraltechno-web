@@ -7,6 +7,8 @@ import { type Idioma, IDIOMA_ORIGINAL, ruta } from "@/lib/idiomas";
 import {
   type Caja,
   type Grupo,
+  type HechoMapa,
+  type Horquilla,
   type LugarMapa,
   type Atlas,
   type Margen,
@@ -14,9 +16,11 @@ import {
   type Tamano,
   type Vista,
   AIRE_ROTULO,
+  ANOS_RUTA,
   CAJA_RUTA,
   K_MAX,
   K_RECORRIDO,
+  PARAMETRO_ANO,
   PARAMETRO_LUGAR,
   RADIO_GRUPO,
   URL_ATLAS,
@@ -24,6 +28,7 @@ import {
   aMapa,
   aPantalla,
   agrupar,
+  anoDeUrl,
   cajaDe,
   cajaDeZona,
   cajaRotulo,
@@ -34,6 +39,7 @@ import {
   encuadrar,
   esAtlas,
   escalaQueSepara,
+  estadoEn,
   escalar,
   kMinima,
   kmPorUnidad,
@@ -55,6 +61,8 @@ type Props = {
   /** Los lugares con vídeo, ya proyectados. El orden es su prioridad: los primeros conservan su rótulo si no caben todos. */
   lugares: LugarMapa[];
   zonas: ZonaMapa[];
+  /** Lo que las fichas de la Ruta cuentan de cada año, para «año a año». */
+  hechos: HechoMapa[];
   idioma: Idioma;
   /** Solo textos: lo que llega por props a un componente cliente no puede llevar funciones. */
   textos: Omit<Textos["mapa"], "cuenta">;
@@ -67,7 +75,7 @@ type Motor = {
   ampliar: (factor: number) => void;
   mover: (dx: number, dy: number) => void;
   restablecer: () => void;
-  irA: (caja: Caja | null) => void;
+  irA: (caja: Caja | null, animado?: boolean) => void;
   traer: (g: Grupo) => void;
   alPintarMarcas: () => void;
   cargar: () => void;
@@ -89,10 +97,11 @@ function pedirAtlas(url: string): Promise<Atlas> {
   return pedirMapa(url).then((d) => (esAtlas(d) ? d : Promise.reject(new Error(`${url}: formato`))));
 }
 
-function escribirUrl(id: string | null) {
+/** Pone o quita un parámetro de la URL sin navegar: el lugar abierto (`lugar`) o el año de «año a año» (`ano`). */
+function escribirUrl(valor: string | number | null, parametro = PARAMETRO_LUGAR) {
   const u = new URL(window.location.href);
-  if (id) u.searchParams.set(PARAMETRO_LUGAR, id);
-  else u.searchParams.delete(PARAMETRO_LUGAR);
+  if (valor !== null) u.searchParams.set(parametro, String(valor));
+  else u.searchParams.delete(parametro);
   const nueva = `${u.pathname}${u.search}${u.hash}`;
   if (nueva !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(null, "", nueva);
 }
@@ -103,7 +112,7 @@ function escribirUrl(id: string | null) {
  * pulsarlo se abre su tarjeta, con el título de sus vídeos y el enlace a la ficha. Los accesos rápidos llevan a cada zona.
  * Todo es propio (un <canvas> y los ficheros de /mapas/): no se pide nada a terceros.
  */
-export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
+export function Mapa({ lugares, zonas, hechos, idioma, textos: t }: Props) {
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "fallo">("cargando");
@@ -116,6 +125,10 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
   /** El recorrido: club a club, de norte a sur. La parada en la que se está es la del club abierto. */
   const etapas = useMemo(() => paradas(lugares.filter((l) => l.ruta)), [lugares]);
   const [enRecorrido, setEnRecorrido] = useState(false);
+  /** «La Ruta año a año»: el año que se mira, o null si no se está en ello. Solo hay si algún club de la Ruta tiene fechas. */
+  const [ano, setAno] = useState<number | null>(null);
+  // Por orden de apertura: así se leen en el panel de cada año.
+  const conFechas = useMemo(() => lugares.filter((l) => l.ruta && l.abre).sort((a, b) => a.abre![0] - b.abre![0]), [lugares]);
 
   const id = useId();
   const superficie = useRef<HTMLDivElement>(null);
@@ -135,6 +148,10 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
   const apertura = useRef({ foco: false, animado: false, kMinima: 0 });
   const siguiente = useRef<HTMLButtonElement>(null);
   const comienzo = useRef<HTMLButtonElement>(null);
+  const deslizador = useRef<HTMLInputElement>(null);
+  const botonAnos = useRef<HTMLButtonElement>(null);
+  /** Si a «año a año» se ha entrado con su botón (el mapa vuela a la Ruta) o por la URL (se coloca sin moverse: nada se anima al cargar). */
+  const anosPorGesto = useRef(false);
 
   useEffect(() => {
     const sup = superficie.current;
@@ -306,16 +323,16 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
     };
 
     /** La vista de partida: el corazón de la Ruta y sus clubes, con sitio a la derecha para sus rótulos. */
-    const inicio = () => {
+    const inicio = (margen = MARGEN) => {
       const ruteros = lugares.filter((l) => l.ruta);
-      const v = encuadrar(cajaDe([...ruteros.map((l): Punto => [l.x, l.y]), [NUCLEO[0], NUCLEO[1]], [NUCLEO[2], NUCLEO[3]]]), tam, MARGEN, 64);
+      const v = encuadrar(cajaDe([...ruteros.map((l): Punto => [l.x, l.y]), [NUCLEO[0], NUCLEO[1]], [NUCLEO[2], NUCLEO[3]]]), tam, margen, 64);
       if (!ruteros.length) return v;
       ctx.font = `700 12px ${familia}`;
       const xs = ruteros.map((l) => aPantalla(v, tam, [l.x, l.y])[0]);
       const derechas = ruteros.map((l, i) => xs[i] + AIRE_ROTULO + ctx.measureText(l.rotulo.toLocaleUpperCase("es")).width + l.rotulo.length * 0.48 + 20);
       // Si un rótulo se saldría por la derecha, el encuadre se corre hacia el mar lo justo (sin sacar ningún club por la izquierda).
       const sobra = Math.max(...derechas) + 12 - tam.ancho;
-      const hueco = Math.min(...xs) - MARGEN.izquierda;
+      const hueco = Math.min(...xs) - margen.izquierda;
       return sobra > 0 && hueco > 0 ? limitar({ ...v, x: v.x + Math.min(sobra, hueco) / v.k }, tam) : v;
     };
 
@@ -357,6 +374,7 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
 
     // ── Tamaño ──────────────────────────────────────────────────────────────────────────────────────────────────────
     const deUrl = lugarDeUrl(new URLSearchParams(window.location.search), lugares);
+    const anoUrl = lugares.some((l) => l.ruta && l.abre) ? anoDeUrl(new URLSearchParams(window.location.search)) : null;
     let primera = true;
     const medir = () => {
       const r = sup.getBoundingClientRect();
@@ -381,6 +399,8 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
           setAbierto(deUrl.id);
           encajar(deUrl.id, false);
         } else if (!deUrl && abiertoAhora.current) escribirUrl(abiertoAhora.current);
+        // /mapa?ano=1984 abre el mapa en «año a año», en ese año.
+        if (anoUrl !== null) setAno(anoUrl);
       }
       // Al cambiar de tamaño el lienzo se borra: se pinta ya, antes de que el navegador enseñe el hueco.
       cancelAnimationFrame(cuadro);
@@ -731,11 +751,19 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
         const destino = inicio();
         animar(destino, [destino.x, destino.y], 360);
       },
-      irA(caja) {
+      irA(caja, animado = true) {
         if (!vista) return;
-        // Sin caja, todo: los lugares que haya, con el aire de siempre. La Ruta es la vista de partida.
-        const destino = caja === NUCLEO ? inicio() : encuadrar(caja ?? cajaDe(lugares.map((l): Punto => [l.x, l.y])), tam, MARGEN, 64);
-        animar(destino, [destino.x, destino.y], 400);
+        // Sin caja, todo: los lugares que haya, con el aire de siempre. La Ruta es la vista de partida, y cabe en lo que
+        // deje libre la tarjeta o el panel de «año a año» (en el móvil ocupan toda la base del mapa).
+        // Arriba, sitio para el mando del recorrido o de «año a año»: en el móvil un club del norte quedaría debajo.
+        const margen = margenConTarjeta();
+        const destino = caja === NUCLEO ? inicio({ ...margen, arriba: Math.max(margen.arriba, 72) }) : encuadrar(caja ?? cajaDe(lugares.map((l): Punto => [l.x, l.y])), tam, MARGEN, 64);
+        if (animado) animar(destino, [destino.x, destino.y], 400);
+        else {
+          vuelo = inercia = null;
+          fijar(destino);
+          pintar();
+        }
       },
       traer(g) {
         if (!vista || punteros.size) return;
@@ -789,6 +817,15 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
     if (foco) (tarjeta.current?.querySelector<HTMLElement>("a") ?? tarjeta.current)?.focus({ preventScroll: true });
   }, [abierto]);
 
+  // Al entrar en «año a año», la Ruta se encuadra en lo que deja libre su panel, que ya está pintado. Con su botón, el
+  // mapa vuela hasta allí; si se llega por la URL (/mapa?ano=1984), se coloca sin moverse.
+  const enAnos = ano !== null;
+  useLayoutEffect(() => {
+    if (!enAnos) return;
+    motor.current?.irA(NUCLEO, anosPorGesto.current);
+    anosPorGesto.current = false;
+  }, [enAnos]);
+
   const nombres = new Map(lugares.map((l) => [l.id, l]));
   const conjuntoDe = new Map(fijos.flatMap((c) => c.ids.map((i) => [i, c] as const)));
   /** Lo que enseña la tarjeta: el club abierto y, si los hay, los que comparten marca con él porque no se separan. */
@@ -827,13 +864,47 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
   // Ir a una zona deja atrás la tarjeta abierta (y el recorrido): su lugar puede quedar a medio mundo de allí.
   const irAZona = (z: ZonaMapa) => {
     if (abierto) cerrar(false);
+    // «Año a año» es de la Ruta: irse a otra zona lo deja.
+    if (ano !== null && z.id !== "ruta") salirDeAnos(false);
     motor.current?.irA(z.id === "ruta" ? NUCLEO : z.caja);
   };
 
+  // «La Ruta año a año». Empezar lleva el mapa a la Ruta y deja el foco en el deslizador; salir lo devuelve a su botón.
+  const fijarAno = (valor: number | null) => {
+    setAno(valor);
+    escribirUrl(valor, PARAMETRO_ANO);
+  };
+  const empezarAnos = () => {
+    if (abierto) cerrar(false);
+    anosPorGesto.current = true;
+    fijarAno(ANOS_RUTA[0]);
+    requestAnimationFrame(() => deslizador.current?.focus({ preventScroll: true }));
+  };
+  function salirDeAnos(devolverFoco: boolean) {
+    fijarAno(null);
+    if (devolverFoco) requestAnimationFrame(() => botonAnos.current?.focus({ preventScroll: true }));
+  }
+  // «Abrió en 1984», «Abrió entre 1985 y 1988; cerró entre 1996 y 1999»: lo que la ficha dice, con su duda si la hay.
+  const fecha = (h: Horquilla, en: string, entre: string) => (h[0] === h[1] ? `${en} ${h[0]}` : `${entre} ${h[0]} ${t.anos.y} ${h[1]}`);
+  const periodo = (l: LugarMapa) => (l.abre ? [fecha(l.abre, t.anos.abrioEn, t.anos.abrioEntre), ...(l.cierra ? [fecha(l.cierra, t.anos.cerroEn, t.anos.cerroEntre)] : [])].join("; ") : null);
+  const enMinuscula = (texto: string) => texto.charAt(0).toLocaleLowerCase(idioma) + texto.slice(1);
+  const eseAno =
+    ano === null
+      ? null
+      : {
+          abiertos: conFechas.filter((l) => estadoEn(l, ano) === "abierto"),
+          dudosos: conFechas.filter((l) => estadoEn(l, ano) === "dudoso"),
+          hechos: hechos.filter((h) => h.ano === ano),
+        };
+
   const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape" && abierto) {
+    if (e.key !== "Escape") return;
+    if (abierto) {
       e.preventDefault();
       cerrar(true);
+    } else if (ano !== null) {
+      e.preventDefault();
+      salirDeAnos(true);
     }
   };
 
@@ -886,6 +957,9 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
               const nombresJuntos = miembros.map((l) => l.rotulo).join(", ");
               // Un grupo apila sus nombres en la misma caja, como en los vídeos: hasta tres, o dos y cuántos más.
               const lineas = miembros.length > 3 ? [...miembros.slice(0, 2).map((l) => l.rotulo), `+${miembros.length - 2}`] : miembros.map((l) => l.rotulo);
+              // En «año a año»: lo que ese año aún no había abierto (o no tiene fechas) se apaga; lo dudoso va a trazos.
+              const estados = ano === null ? [] : miembros.map((l) => (l.ruta ? estadoEn(l, ano) : "sin"));
+              const epoca = ano === null || estados.includes("abierto") ? undefined : estados.includes("dudoso") ? "dudoso" : "apagado";
               return (
                 <button
                   key={k}
@@ -900,7 +974,8 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
                   data-n={varios ? miembros.length : undefined}
                   data-aproximado={!varios && uno.aproximado ? "" : undefined}
                   data-abierto={abierto !== null && g.ids.includes(abierto) ? "" : undefined}
-                  aria-label={grupo ? `${nombresJuntos}. ${t.acercar}` : `${nombresJuntos}. ${uno.sitio}`}
+                  data-epoca={epoca}
+                  aria-label={`${grupo ? `${nombresJuntos}. ${t.acercar}` : `${nombresJuntos}. ${uno.sitio}`}${epoca === "dudoso" ? `. ${t.anos.dudosos}` : ""}`}
                   aria-haspopup={grupo ? undefined : "dialog"}
                   aria-expanded={grupo ? undefined : abierto !== null && g.ids.includes(abierto)}
                   onClick={() => motor.current?.elegir(g)}
@@ -919,13 +994,31 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
         </div>
         <p id={`${id}-ayuda`} className="sr-only">{t.ayuda}</p>
 
-        {etapas.length > 1 && (
-          <div className="mapa-recorrido" role="group" aria-label={t.recorrido}>
+        {ano !== null ? (
+          // «Año a año»: el año, el deslizador (con el teclado, las flechas) y salir.
+          <div className="mapa-recorrido" role="group" aria-label={t.anos.grupo}>
+            <p className="etiqueta" aria-hidden="true">{ano}</p>
+            <input ref={deslizador} type="range" min={ANOS_RUTA[0]} max={ANOS_RUTA[1]} step={1} value={ano} aria-label={t.anos.ano} onChange={(e) => fijarAno(Number(e.target.value))} />
+            <button type="button" aria-label={t.anos.salir} title={t.anos.salir} onClick={() => salirDeAnos(true)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        ) : (etapas.length > 1 || conFechas.length > 0) && (
+          <div className="mapa-recorrido" role="group" aria-label={paso < 0 ? t.grupoRuta : t.recorrido}>
             {paso < 0 ? (
-              <button ref={comienzo} type="button" onClick={empezar}>
-                {t.recorrer}
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
-              </button>
+              <>
+                {etapas.length > 1 && (
+                  <button ref={comienzo} type="button" data-texto="" onClick={empezar}>
+                    {t.recorrer}
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14m-6-6 6 6 6-6" /></svg>
+                  </button>
+                )}
+                {conFechas.length > 0 && (
+                  <button ref={botonAnos} type="button" data-texto="" onClick={empezarAnos}>
+                    {t.anos.boton}
+                  </button>
+                )}
+              </>
             ) : (
               <>
                 <button type="button" aria-label={t.anterior} title={t.anterior} aria-disabled={paso === 0 || undefined} onClick={() => irAParada(paso - 1)}>
@@ -968,6 +1061,36 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
         )}
         <p className="mapa-pista" data-visible={pista.visible ? "" : undefined} aria-hidden="true">{pista.texto}</p>
 
+        {abiertos.length === 0 && eseAno && (
+          // «Año a año», sin ningún lugar abierto: qué había abierto ya ese año y qué cuentan de él las fichas.
+          <div ref={tarjeta} className="mapa-tarjeta" data-ano="" role="region" aria-label={`${t.anos.grupo}: ${ano}`} tabIndex={0}>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 className="titular text-lg">{ano}</h2>
+              <p className="etiqueta mt-1.5 leading-normal">{eseAno.abiertos.length ? `${t.anos.abiertos}: ${eseAno.abiertos.map((l) => l.rotulo).join(", ")}` : t.anos.ninguno}</p>
+              {eseAno.dudosos.length > 0 && (
+                <p className="etiqueta mt-1.5 leading-normal">
+                  {t.anos.dudosos}: {eseAno.dudosos.map((l) => `${l.rotulo} (${enMinuscula(periodo(l) ?? "")})`).join(", ")}
+                </p>
+              )}
+            </div>
+            {eseAno.hechos.length > 0 && (
+              <>
+                <h3 className="etiqueta mt-4">{t.anos.hechos}</h3>
+                <ul className="text-sm">
+                  {eseAno.hechos.map((h) => (
+                    <li key={`${h.id}-${h.texto}`} className="pt-3">
+                      <Link href={ruta(idioma, `/videos/${h.id}`)} transitionTypes={A_FICHA} lang={h.lang} className="enlace">
+                        {h.nombre && <strong>{h.nombre}. </strong>}
+                        {h.texto}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
+
         {abiertos.length > 0 && (
           <div
             ref={tarjeta}
@@ -987,6 +1110,7 @@ export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
                       <span lang={langSitio}>{l.sitio}</span>
                       {l.aproximado && ` · ${t.aproximado}`}
                     </p>
+                    {periodo(l) && <p className="etiqueta mt-1.5 leading-normal">{periodo(l)}</p>}
                   </div>
                   {n === 0 && (
                     <button type="button" className="mapa-cerrar" aria-label={t.cerrar} title={t.cerrar} onClick={() => cerrar(true)}>

@@ -7,6 +7,8 @@ export const ETIQUETA_RUTA = "ruta del bakalao";
 
 /** Parámetro de la URL con el lugar abierto: /mapa?lugar=barraca. Vale el id de cualquiera de sus vídeos. */
 export const PARAMETRO_LUGAR = "lugar";
+/** El año de «la Ruta año a año»: /mapa?ano=1984. */
+export const PARAMETRO_ANO = "ano";
 
 export { URL_ATLAS, URL_HOJA_RUTA, URL_MINIMAPA } from "./mapa-base.ts";
 
@@ -314,8 +316,45 @@ export type LugarMapa = {
   aproximado?: true;
   /** Si alguno de sus vídeos es de la Ruta del Bakalao: por estos pasa el recorrido y con ellos se abre el mapa. */
   ruta?: true;
+  /** Cuándo abrió y cuándo cerró, como horquilla de años (iguales si la fecha es segura). Para «año a año». */
+  abre?: Horquilla;
+  cierra?: Horquilla;
   videos: VideoMapa[];
 };
+
+// ── La Ruta año a año ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** De la primera versión de una fecha a la última; si las fuentes coinciden, las dos son el mismo año. */
+export type Horquilla = [desde: number, hasta: number];
+
+/** Los años que recorre «la Ruta año a año»: de cuando empieza, según las fuentes, a cuando se apaga. */
+export const ANOS_RUTA: Horquilla = [1980, 1996];
+
+/** Un hecho de un año, sacado de las cifras de una ficha de la Ruta: de qué vídeo, de qué club (si es de uno) y qué cuenta. */
+export type HechoMapa = { ano: number; id: string; nombre?: string; texto: string; lang?: string };
+
+/**
+ * Qué se sabe de un lugar en un año. «abierto» es que ya había abierto y no consta que hubiera cerrado; «dudoso», que
+ * las fuentes no coinciden en si ese año ya había abierto (o en si ya había cerrado); «sin», que su ficha no da fechas.
+ */
+export type EstadoEnAno = "sin" | "antes" | "dudoso" | "abierto" | "cerrado";
+
+export function estadoEn(lugar: Pick<LugarMapa, "abre" | "cierra">, ano: number): EstadoEnAno {
+  const { abre, cierra } = lugar;
+  if (!abre) return "sin";
+  if (ano < abre[0]) return "antes";
+  // El año en que cierra todavía estuvo abierto; pasada la última versión del cierre, ya no.
+  if (cierra && ano > cierra[1]) return "cerrado";
+  if (ano < abre[1] || (cierra && ano > cierra[0])) return "dudoso";
+  return "abierto";
+}
+
+/** El año de la URL (/mapa?ano=1984), si es uno de los que recorre «año a año». */
+export function anoDeUrl(params: URLSearchParams): number | null {
+  const valor = params.get(PARAMETRO_ANO) ?? "";
+  const ano = /^\d{4}$/.test(valor) ? Number(valor) : NaN;
+  return ano >= ANOS_RUTA[0] && ano <= ANOS_RUTA[1] ? ano : null;
+}
 
 /** Lugares que a esta escala se pisan y se dibujan como una sola marca; al pulsarla, el mapa se acerca hasta separarlos. */
 export type Grupo = { ids: string[]; x: number; y: number };
