@@ -75,7 +75,7 @@ type Motor = {
   ampliar: (factor: number) => void;
   mover: (dx: number, dy: number) => void;
   restablecer: () => void;
-  irA: (caja: Caja | null, animado?: boolean) => void;
+  irA: (caja: Caja | null, animado?: boolean, arriba?: number) => void;
   traer: (g: Grupo) => void;
   alPintarMarcas: () => void;
   cargar: () => void;
@@ -88,6 +88,9 @@ type Vuelo = { m: Punto; s0: Punto; s1: Punto; k0: number; k1: number; t0: numbe
 const NUCLEO = cajaDeZona("ruta");
 /** Aire alrededor de lo que se encuadra: a la derecha caben los rótulos y los botones. */
 const MARGEN: Margen = { arriba: 32, derecha: 72, abajo: 32, izquierda: 32 };
+
+/** En «año a año», el aire de arriba al encuadrar la Ruta: lo que ocupa su mando (el año, el deslizador y salir). */
+const SITIO_DEL_MANDO = 72;
 
 const clave = (g: Grupo) => g.ids.join("+");
 
@@ -103,7 +106,12 @@ function escribirUrl(valor: string | number | null, parametro = PARAMETRO_LUGAR)
   if (valor !== null) u.searchParams.set(parametro, String(valor));
   else u.searchParams.delete(parametro);
   const nueva = `${u.pathname}${u.search}${u.hash}`;
-  if (nueva !== `${window.location.pathname}${window.location.search}${window.location.hash}`) window.history.replaceState(null, "", nueva);
+  if (nueva === `${window.location.pathname}${window.location.search}${window.location.hash}`) return;
+  try {
+    window.history.replaceState(null, "", nueva);
+  } catch {
+    // Safari limita cuántas veces se puede escribir la URL en poco tiempo y lanza un error: la URL se queda como estaba.
+  }
 }
 
 /**
@@ -751,13 +759,13 @@ export function Mapa({ lugares, zonas, hechos, idioma, textos: t }: Props) {
         const destino = inicio();
         animar(destino, [destino.x, destino.y], 360);
       },
-      irA(caja, animado = true) {
+      irA(caja, animado = true, arriba = MARGEN.arriba) {
         if (!vista) return;
         // Sin caja, todo: los lugares que haya, con el aire de siempre. La Ruta es la vista de partida, y cabe en lo que
-        // deje libre la tarjeta o el panel de «año a año» (en el móvil ocupan toda la base del mapa).
-        // Arriba, sitio para el mando del recorrido o de «año a año»: en el móvil un club del norte quedaría debajo.
+        // deje libre la tarjeta o el panel de «año a año» (en el móvil ocupan toda la base del mapa). `arriba`: en «año a
+        // año» se deja sitio a su mando, que en el móvil taparía al club más al norte.
         const margen = margenConTarjeta();
-        const destino = caja === NUCLEO ? inicio({ ...margen, arriba: Math.max(margen.arriba, 72) }) : encuadrar(caja ?? cajaDe(lugares.map((l): Punto => [l.x, l.y])), tam, MARGEN, 64);
+        const destino = caja === NUCLEO ? inicio({ ...margen, arriba: Math.max(margen.arriba, arriba) }) : encuadrar(caja ?? cajaDe(lugares.map((l): Punto => [l.x, l.y])), tam, MARGEN, 64);
         if (animado) animar(destino, [destino.x, destino.y], 400);
         else {
           vuelo = inercia = null;
@@ -822,8 +830,18 @@ export function Mapa({ lugares, zonas, hechos, idioma, textos: t }: Props) {
   const enAnos = ano !== null;
   useLayoutEffect(() => {
     if (!enAnos) return;
-    motor.current?.irA(NUCLEO, anosPorGesto.current);
+    motor.current?.irA(NUCLEO, anosPorGesto.current, SITIO_DEL_MANDO);
     anosPorGesto.current = false;
+  }, [enAnos]);
+
+  // El año pasa a la URL cuando el deslizador se suelta (o con cada tecla), no en cada paso del arrastre: los
+  // navegadores frenan, y Safari rechaza, las escrituras de URL muy seguidas, y la URL se quedaba en un año atrasado.
+  useEffect(() => {
+    const el = deslizador.current;
+    if (!enAnos || !el) return;
+    const alSoltar = () => escribirUrl(Number(el.value), PARAMETRO_ANO);
+    el.addEventListener("change", alSoltar);
+    return () => el.removeEventListener("change", alSoltar);
   }, [enAnos]);
 
   const nombres = new Map(lugares.map((l) => [l.id, l]));
@@ -866,22 +884,21 @@ export function Mapa({ lugares, zonas, hechos, idioma, textos: t }: Props) {
     if (abierto) cerrar(false);
     // «Año a año» es de la Ruta: irse a otra zona lo deja.
     if (ano !== null && z.id !== "ruta") salirDeAnos(false);
-    motor.current?.irA(z.id === "ruta" ? NUCLEO : z.caja);
+    motor.current?.irA(z.id === "ruta" ? NUCLEO : z.caja, true, ano !== null ? SITIO_DEL_MANDO : undefined);
   };
 
   // «La Ruta año a año». Empezar lleva el mapa a la Ruta y deja el foco en el deslizador; salir lo devuelve a su botón.
-  const fijarAno = (valor: number | null) => {
-    setAno(valor);
-    escribirUrl(valor, PARAMETRO_ANO);
-  };
+  // Entrar y salir escriben la URL en el acto; al mover el deslizador, la escribe el efecto de más abajo cuando se suelta.
   const empezarAnos = () => {
     if (abierto) cerrar(false);
     anosPorGesto.current = true;
-    fijarAno(ANOS_RUTA[0]);
+    setAno(ANOS_RUTA[0]);
+    escribirUrl(ANOS_RUTA[0], PARAMETRO_ANO);
     requestAnimationFrame(() => deslizador.current?.focus({ preventScroll: true }));
   };
   function salirDeAnos(devolverFoco: boolean) {
-    fijarAno(null);
+    setAno(null);
+    escribirUrl(null, PARAMETRO_ANO);
     if (devolverFoco) requestAnimationFrame(() => botonAnos.current?.focus({ preventScroll: true }));
   }
   // «Abrió en 1984», «Abrió entre 1985 y 1988; cerró entre 1996 y 1999»: lo que la ficha dice, con su duda si la hay.
@@ -998,7 +1015,7 @@ export function Mapa({ lugares, zonas, hechos, idioma, textos: t }: Props) {
           // «Año a año»: el año, el deslizador (con el teclado, las flechas) y salir.
           <div className="mapa-recorrido" role="group" aria-label={t.anos.grupo}>
             <p className="etiqueta" aria-hidden="true">{ano}</p>
-            <input ref={deslizador} type="range" min={ANOS_RUTA[0]} max={ANOS_RUTA[1]} step={1} value={ano} aria-label={t.anos.ano} onChange={(e) => fijarAno(Number(e.target.value))} />
+            <input ref={deslizador} type="range" min={ANOS_RUTA[0]} max={ANOS_RUTA[1]} step={1} value={ano} aria-label={t.anos.ano} onChange={(e) => setAno(Number(e.target.value))} />
             <button type="button" aria-label={t.anos.salir} title={t.anos.salir} onClick={() => salirDeAnos(true)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
