@@ -24,7 +24,7 @@ Una web estática con [Next.js](https://nextjs.org) y [Tailwind CSS](https://tai
 ```
 content/videos/   un fichero Markdown por vídeo: datos, cifras, fuentes y texto
 public/portadas/  la portada de cada vídeo
-public/mapas/     el mapa base de /mapa y el minimapa de la portada (los genera `npm run mapa` con datos de OpenStreetMap)
+public/mapas/     los ficheros de /mapa y el minimapa de la portada (los genera `npm run mapa` con datos de OpenStreetMap y Natural Earth)
 src/              la web
 src/lib/textos.ts los textos de la interfaz en cada idioma
 tests/            pruebas del contenido y del repositorio
@@ -40,13 +40,17 @@ que solo descarga quien los usa: `/catalogo.json` (las tarjetas) y `/indice.json
 Los filtros quedan en la URL (`/?tema=club&orden=antiguos`), así que se pueden compartir.
 Sin JavaScript, «Ver más» lleva a `/pagina/2`, `/pagina/3`…, páginas estáticas con su paginación.
 
-### El mapa de la Ruta
+### El mapa
 
-`/mapa` dibuja la Ruta del Bakalao con el estilo de los vídeos (un plano de líneas sobre negro) y marca los clubes que ya tienen vídeo.
-Se mueve, se amplía (pellizco, rueda, doble toque, botones o teclado) y cada club abre una tarjeta con sus vídeos y el enlace a su ficha.
-No usa servicios de mapas de terceros: el dibujo es un `<canvas>` propio y los datos, un fichero estático generado desde OpenStreetMap.
-**El mapa se llena solo**: sale en él cada ficha que lleve la etiqueta `ruta del bakalao` y las coordenadas del club (`lugar.lat` y `lugar.lon`).
-No es una lista cerrada de la Ruta, y la página lo dice. Sin JavaScript queda la lista de vídeos de la Ruta.
+`/mapa` dibuja, con el estilo de los vídeos (un plano de líneas sobre negro), dónde pasó cada historia.
+Se abre en la Ruta del Bakalao, con sus clubes y un recorrido que va de uno a otro; alejándolo aparecen España y el mundo, con los demás
+lugares que ya tienen vídeo, y unos accesos rápidos llevan a cada zona (la Ruta, Ibiza, España, Berlín, todo).
+Se mueve, se amplía (pellizco, rueda, doble toque, botones o teclado) y cada lugar abre una tarjeta con sus vídeos y el enlace a su ficha.
+No usa servicios de mapas de terceros: el dibujo es un `<canvas>` propio y los datos, ficheros estáticos por niveles de detalle
+(el mundo y las regiones, de Natural Earth; Valencia y los alrededores de cada lugar, de OpenStreetMap), que se piden según hacen falta.
+**El mapa se llena solo**: sale en él cada ficha con coordenadas (`lugar.lat` y `lugar.lon`), y las que llevan la etiqueta
+`ruta del bakalao` forman la Ruta. Si un vídeo nuevo cae lejos de todo lo dibujado, `npm run validar` avisa y `npm run mapa` le hace su hoja.
+No es una lista cerrada de ninguna escena, y la página lo dice. Sin JavaScript quedan las listas de vídeos y de lugares.
 
 ### Idiomas
 
@@ -70,6 +74,6 @@ Si encuentras un fallo de seguridad, escríbenos al correo de arriba (también e
 
 © 2026 Sideral Techno. El código, los textos y las portadas son de Sideral Techno; todos los derechos reservados.
 Las imágenes de terceros se usan con permiso o con licencia libre, y el crédito de cada una está en la página de su vídeo.
-Mapas © colaboradores de OpenStreetMap (ODbL). El mapa base de `public/mapas/` es una base de datos derivada de OpenStreetMap
-y se distribuye con su misma licencia, la [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Mapas © colaboradores de OpenStreetMap (ODbL) y Natural Earth (dominio público). Los ficheros de `public/mapas/` hechos con datos
+de OpenStreetMap son una base de datos derivada y se distribuyen con su misma licencia, la [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 La voz de los vídeos está generada con IA y etiquetada como tal.

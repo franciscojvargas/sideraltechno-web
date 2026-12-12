@@ -1,5 +1,5 @@
 // Peso de las páginas prerenderizadas tras `next build`, con gzip-9 y brotli-11.
-// Falla si el CSS en línea (el de la portada o el del mapa) o el mapa base pasan de su tope: no dependen del contenido.
+// Falla si el CSS en línea (el de la portada o el del mapa) o un fichero del mapa pasan de su tope: no dependen del contenido.
 // Avisa, sin fallar, si la portada o una ficha pasan de su tope o crecen respecto a la línea base:
 // la portada crece con cada vídeo y un aviso no debe bloquear `npm run publicar`.
 // Los topes se miden en brotli, que es lo que Vercel sirve a los navegadores (content-encoding: br). Con inlineCss, Next repite
@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { IDIOMAS } from "../src/lib/idiomas.ts";
-import { URL_MAPA_BASE } from "../src/lib/mapa.ts";
+import { URL_ATLAS, URL_HOJA_RUTA } from "../src/lib/mapa-base.ts";
 
 const APP = ".next/server/app";
 const BASE = "scripts/tamanos-base.json";
@@ -22,10 +22,14 @@ const TOPE = {
   css: 45_000,
   ficha: 24 * KIB,
   crecimiento: 0.5 * KIB,
-  // El mapa de la Ruta: su página (con sus estilos, src/app/[lang]/mapa/mapa.css) y el mapa base que pide al abrirse.
-  mapa: 22 * KIB,
+  // El mapa: su página (con sus estilos, src/app/[lang]/mapa/mapa.css) y lo que pide al abrirse: el atlas (el mundo y las
+  // regiones) y la hoja de la Ruta. Las demás hojas de detalle se piden de una en una, al acercarse a cada lugar.
+  // La página lleva todos los lugares con vídeo (para el mapa y para la lista de debajo): crece unos 0,15 KiB con cada uno.
+  mapa: 26 * KIB,
   cssMapa: 48_000,
-  mapaBase: 120 * KIB,
+  atlas: 90 * KIB,
+  hojaRuta: 120 * KIB,
+  hojaDetalle: 40 * KIB,
 };
 
 type Peso = { bytes: number; gzip: number; brotli: number };
@@ -106,11 +110,23 @@ if (cssMapa) {
   console.log(`CSS en línea del mapa: ${cssMapa} B`);
   if (cssMapa > TOPE.cssMapa) errores.push(`el CSS en línea del mapa pasa de ${TOPE.cssMapa} B`);
 }
-const mapaBase = join("public", URL_MAPA_BASE);
-if (existsSync(mapaBase)) {
-  const peso = pesar(readFileSync(mapaBase));
-  console.log(`Mapa base ${URL_MAPA_BASE}: ${kib(peso.bytes)}, ${kib(peso.gzip)} gzip / ${kib(peso.brotli)} brotli`);
-  if (peso.brotli > TOPE.mapaBase) errores.push(`el mapa base pasa de ${kib(TOPE.mapaBase)} brotli: menos detalle en scripts/mapa.ts`);
+const MAPAS = join("public", "mapas");
+const hojas = existsSync(MAPAS) ? readdirSync(MAPAS).filter((f) => /^hoja-.*\.json$/.test(f)).map((f) => `/mapas/${f}`) : [];
+const pesoDe = (url: string) => (existsSync(join("public", url)) ? pesar(readFileSync(join("public", url))) : null);
+for (const [url, tope, nombre] of [
+  [URL_ATLAS, TOPE.atlas, "el atlas"],
+  [URL_HOJA_RUTA, TOPE.hojaRuta, "la hoja de la Ruta"],
+] as const) {
+  const peso = pesoDe(url);
+  if (!peso) continue;
+  console.log(`Mapa, ${nombre} (${url}): ${kib(peso.bytes)}, ${kib(peso.gzip)} gzip / ${kib(peso.brotli)} brotli`);
+  if (peso.brotli > tope) errores.push(`${nombre} del mapa pasa de ${kib(tope)} brotli: menos detalle en scripts/mapa.ts`);
+}
+if (hojas.length) {
+  const pesos = hojas.map((url) => ({ url, peso: pesoDe(url)! }));
+  const mayor = pesos.reduce((a, b) => (b.peso.brotli > a.peso.brotli ? b : a));
+  console.log(`Mapa, hojas de detalle: ${hojas.length}, ${kib(pesos.reduce((n, h) => n + h.peso.brotli, 0))} brotli entre todas; la mayor, ${mayor.url} (${kib(mayor.peso.brotli)})`);
+  for (const h of pesos) if (h.peso.brotli > TOPE.hojaDetalle) errores.push(`${h.url} pasa de ${kib(TOPE.hojaDetalle)} brotli: menos detalle en scripts/mapa.ts`);
 }
 
 const fichas = Object.entries(paginas).filter(([p]) => p.includes("/videos/"));

@@ -15,6 +15,7 @@ instagram: DfrmqFATIaQ
 tiktok: "7707628758408187158"
 lugar:
   nombre: Discoteca Revival
+  rotulo: Revival
   municipio: Los Montesinos
   provincia: Alicante
   pais: España

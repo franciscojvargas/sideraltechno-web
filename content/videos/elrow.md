@@ -15,6 +15,7 @@ instagram: De80yAuTI1t
 tiktok: "7702153944805477654"
 lugar:
   nombre: Row 14
+  rotulo: elrow
   municipio: Viladecans
   provincia: Barcelona
   pais: España

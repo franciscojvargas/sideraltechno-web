@@ -15,6 +15,7 @@ instagram: DgqCjuvzFQO
 tiktok: "7716625966277102870"
 lugar:
   nombre: Complejo Embrujo
+  rotulo: DOMO
   municipio: Las Gabias
   provincia: Granada
   pais: España

@@ -15,6 +15,7 @@ instagram: Dfo650bzDYR
 tiktok: "7707243168269356310"
 lugar:
   nombre: Centre de Cultura Contemporània de Barcelona (CCCB)
+  rotulo: Sónar
   municipio: Barcelona
   provincia: Barcelona
   pais: España

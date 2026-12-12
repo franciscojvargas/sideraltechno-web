@@ -1,43 +1,74 @@
-// El mapa de la Ruta: proyección, formato del mapa base, encuadre, grupos de marcas y rótulos.
-// Sin dependencias de servidor ni del navegador: lo usan el script que genera el mapa base (scripts/mapa.ts), la página,
+// El mapa: proyección, formato de sus ficheros, vista, grupos de marcas y rótulos.
+// Sin dependencias de servidor ni del navegador: lo usan el script que genera los ficheros (scripts/mapa.ts), la página,
 // el componente del mapa y `npm run validar`, y así todos sitúan igual cada punto. Pruebas en tests/mapa.test.ts.
 
-/** Las fichas con esta etiqueta y coordenadas (`lugar.lat` y `lugar.lon`) salen en el mapa. */
+/** Las fichas con esta etiqueta son de la Ruta del Bakalao: por sus clubes pasa el recorrido y empieza el mapa. */
 export const ETIQUETA_RUTA = "ruta del bakalao";
 
-/** Parámetro de la URL con el club abierto: /mapa?lugar=barraca. Vale el id de cualquiera de sus vídeos. */
+/** Parámetro de la URL con el lugar abierto: /mapa?lugar=barraca. Vale el id de cualquiera de sus vídeos. */
 export const PARAMETRO_LUGAR = "lugar";
 
-export { URL_MAPA_BASE, URL_MINIMAPA } from "./mapa-base.ts";
+export { URL_ATLAS, URL_HOJA_RUTA, URL_MINIMAPA } from "./mapa-base.ts";
 
 // ── Proyección ────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Plana y local: x al este e y al sur, en km desde el origen (entre València y Sueca). El mapa base abarca unos 180 km
-// y a esa escala el error frente a una proyección de verdad no llega al 1 %: menos que el grosor de una línea.
+// Mercator, con la escala puesta en la latitud de la Ruta: x al este e y al sur, y junto a la Ruta una unidad del mapa
+// es un kilómetro. En cualquier otro sitio (Berlín, Detroit, Arica) las formas se ven igual de bien, pero la unidad ya
+// no mide un kilómetro: `kmPorUnidad` dice cuánto mide a cada altura, para la escala gráfica y las distancias.
 
 export const ORIGEN = { lat: 39.32, lon: -0.3 } as const;
-/** Kilómetros por grado en la latitud del origen. */
-const KM_LON = 86.23;
-const KM_LAT = 111.02;
-
-/** El encuadre del mapa base, en grados: la provincia de Valencia y lo que la rodea. Fuera de aquí no hay dibujo. */
-export const ENCUADRE = { sur: 38.6, oeste: -1.6, norte: 40.1, este: 0.36 } as const;
+const RAD = Math.PI / 180;
+const RADIO = 6371.0088 * Math.cos(ORIGEN.lat * RAD);
+const mercator = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2));
+const Y_ORIGEN = mercator(ORIGEN.lat);
 
 export type Punto = [x: number, y: number];
 /** Rectángulo: x mínima, y mínima, x máxima, y máxima. */
 export type Caja = [x0: number, y0: number, x1: number, y1: number];
 
 export function proyectar(lat: number, lon: number): Punto {
-  return [(lon - ORIGEN.lon) * KM_LON, (ORIGEN.lat - lat) * KM_LAT];
+  return [RADIO * (lon - ORIGEN.lon) * RAD, RADIO * (Y_ORIGEN - mercator(lat))];
 }
 
-/** El encuadre en km: de aquí no sale la vista. */
+/** La latitud y la longitud de un punto del mapa. */
+export function geografico([x, y]: Punto): { lat: number; lon: number } {
+  return { lat: (2 * Math.atan(Math.exp(Y_ORIGEN - y / RADIO)) - Math.PI / 2) / RAD, lon: ORIGEN.lon + x / RADIO / RAD };
+}
+
+/** Cuántos kilómetros de verdad mide una unidad del mapa a esa altura: 1 junto a la Ruta, 0,79 en Berlín, 1,23 en Arica. */
+export function kmPorUnidad(y: number): number {
+  return Math.cos(geografico([0, y]).lat * RAD) / Math.cos(ORIGEN.lat * RAD);
+}
+
+/** Lo que abarca el mapa, en grados: el mundo sin los polos (en Mercator no acaban nunca). De aquí no sale la vista. */
+export const ENCUADRE = { sur: -58, oeste: -180, norte: 74, este: 180 } as const;
 export const CAJA_BASE: Caja = [...proyectar(ENCUADRE.norte, ENCUADRE.oeste), ...proyectar(ENCUADRE.sur, ENCUADRE.este)];
+
+/** La hoja de la Ruta, en grados: la provincia de Valencia y lo que la rodea, con todo el detalle de OpenStreetMap. */
+export const ENCUADRE_RUTA = { sur: 38.6, oeste: -1.6, norte: 40.1, este: 0.36 } as const;
+export const CAJA_RUTA: Caja = [...proyectar(ENCUADRE_RUTA.norte, ENCUADRE_RUTA.oeste), ...proyectar(ENCUADRE_RUTA.sur, ENCUADRE_RUTA.este)];
 
 /**
  * El encuadre del minimapa de la portada, en km y en proporción 16:10: de la Malvarrosa a Cullera, con València y la
  * Albufera a la izquierda de la costa y el mar a la derecha. El SVG se genera con él y los puntos se colocan con él.
  */
 export const CAJA_MINIMAPA: Caja = [-37.4, -20.6, 24.84, 18.3];
+
+/**
+ * Los accesos rápidos del mapa, en grados; el nombre de cada uno está en textos.ts (mapa.zonas). La Ruta es además la
+ * vista con la que se abre. «todo» no tiene caja: encuadra todos los lugares que haya.
+ */
+export const ZONAS = [
+  { id: "ruta", norte: 39.5, sur: 39.14, oeste: -0.47, este: -0.2 },
+  { id: "ibiza", norte: 39.16, sur: 38.78, oeste: 1.12, este: 1.68 },
+  { id: "espana", norte: 44.2, sur: 35.8, oeste: -9.6, este: 4.6 },
+  { id: "berlin", norte: 52.62, sur: 52.4, oeste: 13.2, este: 13.65 },
+] as const;
+export type IdZona = (typeof ZONAS)[number]["id"] | "todo";
+
+export function cajaDeZona(id: Exclude<IdZona, "todo">): Caja {
+  const z = ZONAS.find((x) => x.id === id)!;
+  return [...proyectar(z.norte, z.oeste), ...proyectar(z.sur, z.este)];
+}
 
 export function dentro(caja: Caja, [x, y]: Punto): boolean {
   return x >= caja[0] && x <= caja[2] && y >= caja[1] && y <= caja[3];
@@ -47,41 +78,61 @@ export function seCruzan(a: Caja, b: Caja): boolean {
   return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 }
 
-// ── Formato del mapa base ─────────────────────────────────────────────────────────────────────────────────────────────
-// Cada línea es una lista de enteros: el primer punto en pasos de 5 m y, después, la diferencia con el punto anterior.
-// Así el JSON pesa la cuarta parte que con coordenadas en grados y se comprime mejor.
+// ── Formato de los ficheros del mapa ──────────────────────────────────────────────────────────────────────────────────
+// El dibujo va por hojas, de menos a más detalle: el mundo, las regiones donde hay vídeos y, alrededor de cada lugar,
+// una hoja de detalle (la de la Ruta es la mayor). Dentro de su caja y desde su escala, cada hoja sustituye a las
+// anteriores. Cada línea es una lista de enteros: el primer punto en pasos de la hoja y, después, la diferencia con el
+// punto anterior; así el JSON pesa la cuarta parte que con grados y se comprime mejor.
 
-/** Kilómetros por unidad del fichero. */
+/** Kilómetros por unidad en las hojas de detalle: 5 m. Las del mundo y las regiones usan pasos mayores. */
 export const PASO = 0.005;
 
 /** Clases de vía, de la más importante a la menos: autovías, nacionales y principales, secundarias, locales. */
 export const CLASES_VIA = 4;
 
-export type LugarBase = [x: number, y: number, nombre: string, rango: number];
+/**
+ * Una población: posición en pasos, nombre y rango (0 capital, 1 ciudad, 2 pueblo, 3 pedanía o barrio). Las del mundo
+ * y las regiones dicen además desde qué escala se rotulan (en las hojas de detalle lo decide el rango: va vacío) y, si
+ * en inglés se llaman de otro modo, cómo.
+ */
+export type LugarBase = [x: number, y: number, nombre: string, rango: number, desde?: number | null, en?: string];
 
-export type MapaBase = {
-  v: 1;
-  /** De dónde salen los datos y con qué licencia: el fichero lo lleva escrito allá donde vaya. */
-  atribucion: string;
-  /** El mar (con sus islas, que se vacían con la regla par-impar) y la Albufera: polígonos que se rellenan. */
+export type Hoja = {
+  /** Lo que cubre, en km: dentro de esta caja, la hoja sustituye a las menos detalladas. */
+  caja: Caja;
+  /** La escala, en px por km, desde la que se dibuja. */
+  desde: number;
+  /** Km por unidad de sus líneas. */
+  paso: number;
+  /** El mar (con sus islas, que la regla par-impar vacía) y las lagunas: polígonos que se rellenan. */
   mar: number[][];
   agua: number[][];
-  /** Líneas: la costa, la orilla de la Albufera, las vías por clase y la carretera de El Saler (CV-500). */
+  /** Líneas: la costa, la orilla de las lagunas, los ríos, las fronteras, las vías por clase y la CV-500. */
   costa: number[][];
   orilla: number[][];
+  rios: number[][];
+  fronteras: number[][];
   vias: number[][][];
   saler: number[][];
-  /** Poblaciones: posición en pasos, nombre y rango (0 capital, 1 ciudad, 2 pueblo, 3 pedanía o barrio). */
   lugares: LugarBase[];
 };
 
-export function codificar(puntos: Punto[]): number[] {
+export type Atlas = {
+  v: 2;
+  /** De dónde salen los datos y con qué licencia: el fichero lo lleva escrito allá donde vaya. */
+  atribucion: string;
+  hojas: Hoja[];
+  /** Las hojas de detalle, que se piden aparte cuando la vista se acerca a ellas. */
+  detalle: { caja: Caja; desde: number; url: string }[];
+};
+
+export function codificar(puntos: Punto[], paso = PASO): number[] {
   const salida: number[] = [];
   let ax = 0;
   let ay = 0;
   for (const [x, y] of puntos) {
-    const px = Math.round(x / PASO);
-    const py = Math.round(y / PASO);
+    const px = Math.round(x / paso);
+    const py = Math.round(y / paso);
     // Dos puntos seguidos en el mismo paso son el mismo punto.
     if (salida.length && px === ax && py === ay) continue;
     salida.push(px - ax, py - ay);
@@ -92,39 +143,62 @@ export function codificar(puntos: Punto[]): number[] {
 }
 
 /** Una línea del fichero, en km: x0, y0, x1, y1… */
-export function descodificar(linea: readonly number[]): Float32Array {
+export function descodificar(linea: readonly number[], paso = PASO): Float32Array {
   const salida = new Float32Array(linea.length);
   let x = 0;
   let y = 0;
   for (let i = 0; i + 1 < linea.length; i += 2) {
     x += linea[i];
     y += linea[i + 1];
-    salida[i] = x * PASO;
-    salida[i + 1] = y * PASO;
+    salida[i] = x * paso;
+    salida[i + 1] = y * paso;
   }
   return salida;
 }
 
+const esNumero = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const esLinea = (d: unknown): d is number[] => Array.isArray(d) && d.length >= 4 && d.length % 2 === 0 && d.every((n) => Number.isInteger(n));
 const sonLineas = (d: unknown): d is number[][] => Array.isArray(d) && d.every(esLinea);
+const esCaja = (d: unknown): d is Caja => Array.isArray(d) && d.length === 4 && d.every(esNumero) && d[0] < d[2] && d[1] < d[3];
+const esLugar = (l: unknown) =>
+  Array.isArray(l) && l.length >= 4 && l.length <= 6 && Number.isInteger(l[0]) && Number.isInteger(l[1]) && typeof l[2] === "string" && Number.isInteger(l[3]) && (l[4] === undefined || l[4] === null || esNumero(l[4])) && (l[5] === undefined || typeof l[5] === "string");
+
+function esHoja(d: unknown): d is Hoja {
+  if (typeof d !== "object" || d === null) return false;
+  const h = d as Record<string, unknown>;
+  return (
+    esCaja(h.caja) &&
+    esNumero(h.desde) &&
+    esNumero(h.paso) &&
+    h.paso > 0 &&
+    [h.mar, h.agua, h.costa, h.orilla, h.rios, h.fronteras, h.saler].every(sonLineas) &&
+    Array.isArray(h.vias) &&
+    h.vias.length === CLASES_VIA &&
+    h.vias.every(sonLineas) &&
+    Array.isArray(h.lugares) &&
+    h.lugares.every(esLugar)
+  );
+}
+
+/** Dónde puede estar una hoja de detalle: un fichero de /mapas/ con nombre sencillo. El índice no manda pedir otra cosa. */
+const URL_DE_HOJA = /^\/mapas\/[a-z0-9-]+\.json$/;
 
 /** Comprueba lo que llega de la red antes de dibujarlo: un JSON con otra forma no rompe la página. */
-export function esMapaBase(d: unknown): d is MapaBase {
+export function esAtlas(d: unknown): d is Atlas {
   if (typeof d !== "object" || d === null) return false;
-  const m = d as Record<string, unknown>;
+  const a = d as Record<string, unknown>;
   return (
-    m.v === 1 &&
-    typeof m.atribucion === "string" &&
-    sonLineas(m.mar) &&
-    sonLineas(m.agua) &&
-    sonLineas(m.costa) &&
-    sonLineas(m.orilla) &&
-    sonLineas(m.saler) &&
-    Array.isArray(m.vias) &&
-    m.vias.length === CLASES_VIA &&
-    m.vias.every(sonLineas) &&
-    Array.isArray(m.lugares) &&
-    m.lugares.every((l) => Array.isArray(l) && l.length === 4 && Number.isInteger(l[0]) && Number.isInteger(l[1]) && typeof l[2] === "string" && Number.isInteger(l[3]))
+    a.v === 2 &&
+    typeof a.atribucion === "string" &&
+    Array.isArray(a.hojas) &&
+    a.hojas.length > 0 &&
+    a.hojas.every(esHoja) &&
+    Array.isArray(a.detalle) &&
+    a.detalle.every((x: unknown) => {
+      if (typeof x !== "object" || x === null) return false;
+      const e = x as Record<string, unknown>;
+      return esCaja(e.caja) && esNumero(e.desde) && typeof e.url === "string" && URL_DE_HOJA.test(e.url);
+    })
   );
 }
 
@@ -185,6 +259,32 @@ export function centrar(p: Punto, k: number, t: Tamano, margen: Margen = SIN_MAR
   return limitar({ k: kk, x: p[0] + (margen.derecha - margen.izquierda) / 2 / kk, y: p[1] + (margen.abajo - margen.arriba) / 2 / kk }, t, base);
 }
 
+/**
+ * El camino de una vista a otra que queda lejos: se aleja, se desplaza y vuelve a acercarse, de modo que el dibujo pasa
+ * por la pantalla a un ritmo parecido todo el rato (van Wijk y Nuij, «Smooth and efficient zooming and panning», 2003).
+ * Devuelve la vista en cada momento `e`, de 0 a 1. Para ir a algo que ya se ve basta con deslizarlo y ampliar.
+ */
+export function trayecto(a: Vista, b: Vista, t: Tamano): (e: number) => Vista {
+  const RO = Math.SQRT2;
+  const w0 = t.ancho / a.k;
+  const w1 = t.ancho / b.k;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const u1 = Math.hypot(dx, dy);
+  // Casi en el mismo sitio: solo cambia la escala.
+  if (u1 < 1e-6 * Math.min(w0, w1)) return (e) => (e >= 1 ? b : { x: a.x + dx * e, y: a.y + dy * e, k: a.k * (b.k / a.k) ** e });
+  const r0 = -Math.asinh((w1 * w1 - w0 * w0 + RO ** 4 * u1 * u1) / (2 * w0 * RO * RO * u1));
+  const r1 = -Math.asinh((w1 * w1 - w0 * w0 - RO ** 4 * u1 * u1) / (2 * w1 * RO * RO * u1));
+  const largo = (r1 - r0) / RO;
+  return (e) => {
+    if (e >= 1) return b;
+    const s = Math.max(0, e) * largo;
+    const u = (w0 / (RO * RO)) * (Math.cosh(r0) * Math.tanh(RO * s + r0) - Math.sinh(r0));
+    const w = (w0 * Math.cosh(r0)) / Math.cosh(RO * s + r0);
+    return { x: a.x + (dx * u) / u1, y: a.y + (dy * u) / u1, k: t.ancho / w };
+  };
+}
+
 /** La caja que contiene todos los puntos. */
 export function cajaDe(puntos: Punto[]): Caja {
   const xs = puntos.map((p) => p[0]);
@@ -203,7 +303,7 @@ export function pasoRedondo(minimo: number): number {
 
 export type VideoMapa = { id: string; titulo: string; lang?: string };
 
-/** Un sitio del mapa: un club con sus vídeos (Barraca tiene dos). El id es el de su primer vídeo. */
+/** Un sitio del mapa: un club, un festival o un lugar con sus vídeos (Barraca tiene dos). El id es el de su primer vídeo. */
 export type LugarMapa = {
   id: string;
   rotulo: string;
@@ -212,6 +312,8 @@ export type LugarMapa = {
   x: number;
   y: number;
   aproximado?: true;
+  /** Si alguno de sus vídeos es de la Ruta del Bakalao: por estos pasa el recorrido y con ellos se abre el mapa. */
+  ruta?: true;
   videos: VideoMapa[];
 };
 
@@ -300,11 +402,12 @@ export function colocarRotulos(marcas: { x: number; y: number; ancho: number; al
   });
 }
 
-/** Los clubes del mapa más cercanos a uno, del más próximo al más lejano, con la distancia en km en línea recta. */
+/** Los lugares del mapa más cercanos a uno, del más próximo al más lejano, con la distancia en km en línea recta. */
 export function cercanos<L extends Pick<LugarMapa, "id" | "x" | "y">>(lugar: Pick<LugarMapa, "id" | "x" | "y">, lugares: L[], cuantos = 3): { lugar: L; km: number }[] {
   return lugares
     .filter((l) => l.id !== lugar.id)
-    .map((l) => ({ lugar: l, km: Math.hypot(l.x - lugar.x, l.y - lugar.y) }))
+    // Entre vecinos, la unidad del mapa mide lo que mida a su altura (casi un km en la Ruta, menos en Berlín).
+    .map((l) => ({ lugar: l, km: Math.hypot(l.x - lugar.x, l.y - lugar.y) * kmPorUnidad((l.y + lugar.y) / 2) }))
     .sort((a, b) => a.km - b.km)
     .slice(0, cuantos);
 }

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 import { IDIOMAS as idiomas, IDIOMA_ORIGINAL as original } from "./src/lib/idiomas.ts";
-import { URL_MAPA_BASE as mapaBase } from "./src/lib/mapa.ts";
+import { PARAMETRO_LUGAR, URL_ATLAS, URL_HOJA_RUTA } from "./src/lib/mapa.ts";
+
+/** Una precarga en la cabecera `Link` del documento. */
+const precarga = (url: string) => `<${url}>; rel=preload; as=fetch; crossorigin=anonymous`;
 
 const desarrollo = process.env.NODE_ENV === "development";
 const ID = "[a-z0-9]+";
@@ -105,17 +108,20 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: seguridad },
       { source: "/portadas/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
-      // Quien abre /mapa pide el mapa base a la vez que el código, no después de arrancarlo. Va en la cabecera del documento
-      // y no en la página (preload() o <link>): así no lo descargan las páginas que solo precargan un enlace al mapa.
-      ...["/mapa", ...idiomas.filter((i) => i !== original).map((i) => `/${i}/mapa`)].map((source) => ({
-        source,
-        headers: [{ key: "Link", value: `<${mapaBase}>; rel=preload; as=fetch; crossorigin=anonymous` }],
-      })),
-      // El mapa base de /mapa: su nombre lleva la versión del formato, así que puede guardarse una semana. Es para la propia web.
+      // Quien abre /mapa pide la hoja de la Ruta (por donde se abre el mapa) a la vez que el código, no después de
+      // arrancarlo. Va en la cabecera del documento y no en la página (preload() o <link>): así no la descargan las páginas
+      // que solo precargan un enlace al mapa. Con un lugar en la URL (/mapa?lugar=berghain) el mapa puede abrirse lejos de
+      // la Ruta: entonces se adelanta el atlas, que hace falta en cualquier caso y trae el índice de las demás hojas.
+      ...["/mapa", ...idiomas.filter((i) => i !== original).map((i) => `/${i}/mapa`)].flatMap((source) => [
+        { source, has: [{ type: "query" as const, key: PARAMETRO_LUGAR }], headers: [{ key: "Link", value: precarga(URL_ATLAS) }] },
+        { source, missing: [{ type: "query" as const, key: PARAMETRO_LUGAR }], headers: [{ key: "Link", value: precarga(URL_HOJA_RUTA) }] },
+      ]),
+      // Los ficheros del mapa cambian con cada vídeo en un sitio nuevo (`npm run mapa`) sin cambiar de nombre: se guardan una
+      // hora y, pasada, el navegador usa su copia mientras comprueba si hay otra. Son para la propia web.
       {
         source: "/mapas/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" },
           { key: "X-Robots-Tag", value: "noindex" },
         ],
       },

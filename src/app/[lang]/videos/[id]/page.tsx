@@ -164,7 +164,7 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
               {v.publicado && <time dateTime={fechaISO(v.publicado)}>{fechaLarga(v.publicado, idioma)}</time>}
               {v.lugar && <span lang={idioma === IDIOMA_ORIGINAL ? undefined : IDIOMA_ORIGINAL}>{[v.lugar.municipio ?? v.lugar.nombre, v.lugar.provincia].filter(Boolean).join(", ")}</span>}
               {/* Los clubes de la Ruta con coordenadas están en el mapa: el enlace lo abre en este. */}
-              {enElMapa(original) && <EnlaceMapa href={`${ruta(idioma, "/mapa")}?${PARAMETRO_LUGAR}=${v.id}`} className="enlace toque text-blanco/80">{t.enMapa}</EnlaceMapa>}
+              {enElMapa(original) && <EnlaceMapa href={`${ruta(idioma, "/mapa")}?${PARAMETRO_LUGAR}=${v.id}`} fuera={!club} className="enlace toque text-blanco/80">{t.enMapa}</EnlaceMapa>}
               {v.estado === "borrador" && <span className="text-blanco/60">{t.borrador}</span>}
             </p>
             <h1 className="titular mt-5 max-w-5xl text-[clamp(2.1rem,4.6vw,5.25rem)]" lang={langContenido}>{v.titulo}</h1>

@@ -15,6 +15,7 @@ instagram: DfRuYSRTxHC
 tiktok: "7703899895689710870"
 lugar:
   nombre: Sala Apolo
+  rotulo: Nitsa
   municipio: Barcelona
   pais: España
   lat: 41.37439

@@ -1,4 +1,4 @@
-/* Estilos del mapa de la Ruta (/mapa). Aparte de globals.css, como los del índice: el CSS va en línea en cada página
+/* Estilos del mapa (/mapa). Aparte de globals.css, como los del índice: el CSS va en línea en cada página
    y solo esta los necesita. El mismo orden de capas que Tailwind, por si este fichero llega antes que globals.css. */
 @layer theme, base, components, utilities;
 
@@ -6,8 +6,8 @@
   /* Título a la izquierda y, en pantallas anchas, la entradilla a su derecha: el mapa empieza cuanto antes. */
   .mapa-cabeza {
     display: grid;
-    gap: 1.25rem;
-    padding-block: 1.5rem;
+    gap: 1rem;
+    padding-block: 1.25rem 1rem;
   }
   .mapa-intro {
     max-width: 30rem;
@@ -21,7 +21,7 @@
       grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
       align-items: end;
       gap: 4rem;
-      padding-block: 1rem 2.5rem;
+      padding-block: 1rem 2rem;
     }
     .mapa-intro {
       font-size: 1.125rem;
@@ -35,11 +35,41 @@
     color: var(--gris);
   }
 
+  /* Los accesos rápidos, encima del mapa: «La Ruta», «Ibiza», «España»… En el móvil no caben todos y la fila se desliza
+     de lado, de borde a borde; el rótulo «Ir a» solo va en pantallas anchas (el grupo ya lleva su nombre). */
+  .mapa-zonas {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline: calc(var(--margen) * -1);
+    padding: 0 var(--margen) 0.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mapa-zonas > span {
+    display: none;
+    margin-right: 0.5rem;
+  }
+  .mapa-zonas > button {
+    flex: none;
+    border: 1px solid var(--linea);
+    border-radius: 2px;
+  }
+  @media (width >= 48rem) {
+    .mapa-zonas {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+    .mapa-zonas > span {
+      display: block;
+    }
+  }
+
   /* El mapa: en el móvil va de borde a borde. Nunca llena la pantalla (ni con el móvil tumbado): siempre quedan, fuera de
      la cabecera, unos 4 rem de página por donde desplazarla con el dedo, porque dentro del mapa el dedo mueve el mapa. */
   .mapa {
     position: relative;
-    height: min(clamp(22rem, 66svh, 44rem), calc(100svh - 9rem));
+    height: min(clamp(22rem, 63svh, 44rem), calc(100svh - 9rem));
     margin-inline: calc(var(--margen) * -1);
     /* clip y no hidden (que queda para navegadores antiguos): una caja recortada con hidden se puede desplazar por
        programa, y el navegador lo haría para enseñar una marca que recibe el foco. */
@@ -195,7 +225,8 @@
     left: 0.75rem;
   }
   .mapa-botones > button,
-  .mapa-recorrido > button {
+  .mapa-recorrido > button,
+  .mapa-zonas > button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -210,7 +241,8 @@
     border-top: 1px solid var(--linea);
   }
   /* El recorrido: un botón para empezarlo y, ya en marcha, club anterior, «2 de 4», club siguiente y salir. */
-  .mapa-recorrido > button:only-child {
+  .mapa-recorrido > button:only-child,
+  .mapa-zonas > button {
     padding-inline: 0.875rem;
     font-size: 0.6875rem;
     font-weight: 700;
@@ -235,7 +267,8 @@
     cursor: default;
   }
   .mapa-botones > button:focus-visible,
-  .mapa-recorrido > button:focus-visible {
+  .mapa-recorrido > button:focus-visible,
+  .mapa-zonas > button:focus-visible {
     outline-offset: -2px;
   }
 
@@ -460,6 +493,7 @@
     }
     .mapa-botones > button:not([aria-disabled]):active,
     .mapa-recorrido > button:not([aria-disabled]):active,
+    .mapa-zonas > button:active,
     .mapa-cerrar:active {
       opacity: 0.6;
     }
@@ -481,6 +515,7 @@
     }
     .mapa-botones > button:not([aria-disabled]):hover,
     .mapa-recorrido > button:not([aria-disabled]):hover,
+    .mapa-zonas > button:hover,
     .mapa-cerrar:hover {
       color: var(--blanco);
       background: rgba(242, 242, 236, 0.08);

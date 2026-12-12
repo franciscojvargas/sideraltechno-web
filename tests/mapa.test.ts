@@ -1,22 +1,26 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { enElMapa, lugaresDelMapa, todosLosVideos, videosDeLaRuta, videosPublicados } from "../src/lib/content";
+import { enElMapa, lugaresDelMapa, videosDeLaRuta, videosPublicados } from "../src/lib/content";
 import {
+  type Atlas,
   type LugarMapa,
-  type MapaBase,
   CAJA_BASE,
   CAJA_MINIMAPA,
+  CAJA_RUTA,
   CLASES_VIA,
   ENCUADRE,
   K_MAX,
   K_RECORRIDO,
   PARAMETRO_LUGAR,
-  URL_MAPA_BASE,
+  URL_ATLAS,
+  URL_HOJA_RUTA,
   URL_MINIMAPA,
+  ZONAS,
   aMapa,
   aPantalla,
   agrupar,
   cajaDe,
+  cajaDeZona,
   centrar,
   cercanos,
   codificar,
@@ -25,15 +29,18 @@ import {
   dentro,
   descodificar,
   encuadrar,
-  esMapaBase,
+  esAtlas,
   escalaQueSepara,
   escalar,
+  geografico,
   kMinima,
+  kmPorUnidad,
   limitar,
   lugarDeUrl,
   paradas,
   pasoRedondo,
   proyectar,
+  trayecto,
 } from "../src/lib/mapa";
 import { escalaGrafica, preparar } from "../src/lib/mapa-dibujo";
 
@@ -53,48 +60,101 @@ describe("proyección", () => {
     const chocolate = proyectar(39.25193, -0.27126);
     expect(Math.hypot(chocolate[0] - barraca[0], chocolate[1] - barraca[1])).toBeCloseTo(0.52, 1);
   });
-  it("el encuadre es una caja con el norte arriba", () => {
+  it("el encuadre es el mundo, con el norte arriba, y la hoja de la Ruta cae dentro", () => {
     expect(CAJA_BASE[0]).toBeLessThan(CAJA_BASE[2]);
     expect(CAJA_BASE[1]).toBeLessThan(CAJA_BASE[3]);
     expect(dentro(CAJA_BASE, proyectar((ENCUADRE.norte + ENCUADRE.sur) / 2, (ENCUADRE.este + ENCUADRE.oeste) / 2))).toBe(true);
-    expect(dentro(CAJA_BASE, proyectar(41.38, 2.17))).toBe(false);
+    // Barcelona, Berlín, Detroit y Arica caben; la hoja de la Ruta es solo Valencia y su entorno.
+    for (const [lat, lon] of [[41.38, 2.17], [52.51, 13.44], [42.33, -83.05], [-18.47, -70.32]]) expect(dentro(CAJA_BASE, proyectar(lat, lon))).toBe(true);
+    expect(dentro(CAJA_RUTA, proyectar(39.47, -0.37))).toBe(true);
+    expect(dentro(CAJA_RUTA, proyectar(41.38, 2.17))).toBe(false);
+    for (const esquina of [[CAJA_RUTA[0], CAJA_RUTA[1]], [CAJA_RUTA[2], CAJA_RUTA[3]]] as const) expect(dentro(CAJA_BASE, [...esquina])).toBe(true);
+  });
+  it("proyectar y geografico son inversas, y lejos de la Ruta una unidad del mapa ya no es un kilómetro", () => {
+    for (const [lat, lon] of [[39.32, -0.3], [52.51, 13.44], [-18.47, -70.32], [70, 179]]) {
+      const g = geografico(proyectar(lat, lon));
+      expect(g.lat).toBeCloseTo(lat, 9);
+      expect(g.lon).toBeCloseTo(lon, 9);
+    }
+    expect(kmPorUnidad(proyectar(39.32, 0)[1])).toBeCloseTo(1, 9);
+    // En Berlín el mapa estira las distancias (una unidad son 787 m) y en el trópico las encoge.
+    expect(kmPorUnidad(proyectar(52.51, 0)[1])).toBeCloseTo(0.787, 2);
+    expect(kmPorUnidad(proyectar(-18.47, 0)[1])).toBeCloseTo(1.226, 2);
+    // De Berghain al Lokschuppen de Berlín hay unos 700 m; sin corregir, el mapa diría casi 900.
+    const berghain = proyectar(52.5113, 13.4432);
+    const lokschuppen = proyectar(52.5072, 13.4511);
+    const enElMapa = Math.hypot(berghain[0] - lokschuppen[0], berghain[1] - lokschuppen[1]);
+    expect(enElMapa).toBeGreaterThan(0.85);
+    expect(enElMapa * kmPorUnidad(berghain[1])).toBeCloseTo(0.7, 1);
+  });
+  it("las zonas del mapa son cajas dentro del mundo, y la de la Ruta cabe en su hoja", () => {
+    for (const z of ZONAS) {
+      const c = cajaDeZona(z.id);
+      expect(c[0]).toBeLessThan(c[2]);
+      expect(c[1]).toBeLessThan(c[3]);
+      expect(dentro(CAJA_BASE, [c[0], c[1]]) && dentro(CAJA_BASE, [c[2], c[3]])).toBe(true);
+    }
+    const r = cajaDeZona("ruta");
+    expect(dentro(CAJA_RUTA, [r[0], r[1]]) && dentro(CAJA_RUTA, [r[2], r[3]])).toBe(true);
   });
 });
 
-describe("formato del mapa base", () => {
-  it("una línea va y vuelve con menos de 5 m de error", () => {
+const leer = (url: string) => readFileSync(`public${url}`);
+const leerAtlas = (url: string) => JSON.parse(leer(url).toString("utf8")) as Atlas;
+
+describe("formato de los ficheros del mapa", () => {
+  it("una línea va y vuelve con menos de 5 m de error, o con el paso que se le diga", () => {
     const linea: [number, number][] = [[-12.3456, 4.321], [-12.3, 4.4], [0, 0], [33.3333, -71.0001]];
     const vuelta = descodificar(codificar(linea));
     linea.forEach(([x, y], i) => {
       expect(Math.abs(vuelta[i * 2] - x)).toBeLessThan(0.005);
       expect(Math.abs(vuelta[i * 2 + 1] - y)).toBeLessThan(0.005);
     });
+    const lejos: [number, number][] = [[-15000.2, 9000.4], [1200.7, -5900.1], [0, 0]];
+    const mundo = descodificar(codificar(lejos, 0.5), 0.5);
+    lejos.forEach(([x, y], i) => {
+      expect(Math.abs(mundo[i * 2] - x)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(mundo[i * 2 + 1] - y)).toBeLessThanOrEqual(0.5);
+    });
   });
   it("dos puntos seguidos en el mismo paso son uno", () => {
     expect(codificar([[1, 1], [1.001, 1.001], [2, 2]])).toHaveLength(4);
   });
 
-  const bruto = readFileSync(`public${URL_MAPA_BASE}`);
-  const base: unknown = JSON.parse(bruto.toString("utf8"));
-  it("el mapa base publicado tiene el formato que espera el navegador y no pesa de más", () => {
-    expect(esMapaBase(base)).toBe(true);
-    expect(bruto.length).toBeLessThan(400 * 1024);
+  const ruta = leerAtlas(URL_HOJA_RUTA);
+  const atlas = leerAtlas(URL_ATLAS);
+  it("la hoja de la Ruta y el atlas publicados tienen el formato que espera el navegador y no pesan de más", () => {
+    expect(esAtlas(ruta)).toBe(true);
+    expect(ruta.hojas).toHaveLength(1);
+    expect(ruta.hojas[0].caja).toEqual(CAJA_RUTA);
+    expect(leer(URL_HOJA_RUTA).length).toBeLessThan(420 * 1024);
+    expect(esAtlas(atlas)).toBe(true);
+    expect(leer(URL_ATLAS).length).toBeLessThan(330 * 1024);
   });
-  it("lo que no es un mapa base se rechaza", () => {
-    const b = base as MapaBase;
-    expect(esMapaBase(null)).toBe(false);
-    expect(esMapaBase([])).toBe(false);
-    expect(esMapaBase({ ...b, v: 2 })).toBe(false);
-    expect(esMapaBase({ ...b, costa: [[1, 2, "3", 4]] })).toBe(false);
-    expect(esMapaBase({ ...b, costa: [[1, 2, 3]] })).toBe(false);
-    expect(esMapaBase({ ...b, vias: b.vias.slice(1) })).toBe(false);
-    expect(esMapaBase({ ...b, lugares: [[0, 0, 7, 1]] })).toBe(false);
+  it("lo que no es un fichero del mapa se rechaza", () => {
+    const [h] = ruta.hojas;
+    const con = (hoja: unknown) => ({ ...ruta, hojas: [hoja] });
+    expect(esAtlas(null)).toBe(false);
+    expect(esAtlas([])).toBe(false);
+    expect(esAtlas({ ...ruta, v: 1 })).toBe(false);
+    expect(esAtlas({ ...ruta, hojas: [] })).toBe(false);
+    expect(esAtlas(con({ ...h, costa: [[1, 2, "3", 4]] }))).toBe(false);
+    expect(esAtlas(con({ ...h, costa: [[1, 2, 3]] }))).toBe(false);
+    expect(esAtlas(con({ ...h, vias: h.vias.slice(1) }))).toBe(false);
+    expect(esAtlas(con({ ...h, lugares: [[0, 0, 7, 1]] }))).toBe(false);
+    expect(esAtlas(con({ ...h, caja: [0, 0, 1] }))).toBe(false);
+    expect(esAtlas(con({ ...h, paso: 0 }))).toBe(false);
+    // Las hojas de detalle solo pueden venir de /mapas/: nada de otra carpeta ni de otro servidor.
+    const hoja = (url: unknown) => ({ ...atlas, detalle: [{ caja: CAJA_RUTA, desde: 1, url }] });
+    expect(esAtlas(hoja("/mapas/hoja-x-1.json"))).toBe(true);
+    for (const url of ["https://ejemplo.com/mapas/a.json", "//ejemplo.com/a.json", "/mapas/../a.json", "/otra/a.json", "/mapas/a.json?x=1", 7]) expect(esAtlas(hoja(url))).toBe(false);
   });
-  it("lleva la costa, la Albufera, la CV-500, las cuatro clases de vía y València", () => {
-    const b = base as MapaBase;
+  it("la hoja de la Ruta lleva la costa, la Albufera, la CV-500, los ríos, las cuatro clases de vía y València", () => {
+    const [b] = ruta.hojas;
     expect(b.mar.length).toBeGreaterThan(0);
     expect(b.agua.length).toBeGreaterThan(0);
     expect(b.saler.length).toBeGreaterThan(0);
+    expect(b.rios.length).toBeGreaterThan(0);
     expect(b.vias).toHaveLength(CLASES_VIA);
     for (const clase of b.vias) expect(clase.length).toBeGreaterThan(0);
     const valencia = b.lugares.find((l) => l[2] === "València");
@@ -102,17 +162,82 @@ describe("formato del mapa base", () => {
     // Los nombres en dos lenguas se quedan con la primera: Castelló no se pierde por largo.
     expect(b.lugares.find((l) => l[2] === "Castelló de la Plana")?.[3]).toBe(0);
     expect(b.lugares.filter((l) => l[2].includes(" / "))).toEqual([]);
-    // Las poblaciones caen dentro del encuadre.
-    for (const [x, y] of b.lugares) expect(dentro(CAJA_BASE, [x * 0.005, y * 0.005])).toBe(true);
+    // Las poblaciones caen dentro de la hoja.
+    for (const [x, y] of b.lugares) expect(dentro(CAJA_RUTA, [x * b.paso, y * b.paso])).toBe(true);
+  });
+  it("el atlas empieza por el mundo entero, sigue por las regiones y nombra las ciudades en los dos idiomas", () => {
+    const [mundo, ...regiones] = atlas.hojas;
+    expect(mundo.desde).toBe(0);
+    expect(mundo.caja).toEqual(CAJA_BASE);
+    expect(mundo.mar.length).toBeGreaterThan(10);
+    expect(mundo.costa.length).toBeGreaterThan(10);
+    expect(regiones.length).toBeGreaterThan(0);
+    for (const r of regiones) {
+      expect(r.desde).toBeGreaterThan(0);
+      expect(dentro(CAJA_BASE, [r.caja[0], r.caja[1]]) && dentro(CAJA_BASE, [r.caja[2], r.caja[3]])).toBe(true);
+      expect(r.mar.length).toBeGreaterThan(0);
+    }
+    // Las hojas van de menos a más detalle: así las pinta el navegador.
+    expect(atlas.hojas.map((h) => h.desde)).toEqual([...atlas.hojas.map((h) => h.desde)].sort((a, b) => a - b));
+    const londres = mundo.lugares.find((l) => l[2] === "Londres");
+    expect(londres?.[5]).toBe("London");
+    expect(regiones.flatMap((r) => r.lugares).some((l) => l[2] === "Madrid")).toBe(true);
+  });
+  it("cada hoja de detalle del índice existe, es la que dice y no pesa de más; y no sobra ninguna", () => {
+    expect(atlas.detalle[0]).toEqual({ caja: CAJA_RUTA, desde: ruta.hojas[0].desde, url: URL_HOJA_RUTA });
+    for (const d of atlas.detalle) {
+      expect(existsSync(`public${d.url}`)).toBe(true);
+      const hoja = leerAtlas(d.url);
+      expect(esAtlas(hoja)).toBe(true);
+      expect(hoja.hojas).toHaveLength(1);
+      expect(hoja.hojas[0].caja).toEqual(d.caja);
+      expect(hoja.hojas[0].desde).toBe(d.desde);
+      expect(hoja.detalle).toEqual([]);
+      if (d.url !== URL_HOJA_RUTA) expect(leer(d.url).length).toBeLessThan(140 * 1024);
+    }
+    const enDisco = readdirSync("public/mapas").filter((f) => f.endsWith(".json")).map((f) => `/mapas/${f}`);
+    expect(enDisco.sort()).toEqual([URL_ATLAS, ...atlas.detalle.map((d) => d.url)].sort());
+  });
+  // Que cada lugar con vídeo tenga su hoja de detalle no se exige aquí: sin ella el mapa se ve igual, con menos dibujo,
+  // y una ficha nueva no debe esperar a `npm run mapa`. Lo avisa `npm run validar`.
+  it("las hojas de detalle caen dentro del mundo y ningún rótulo va en un alfabeto que el mapa no sabe escribir", () => {
+    const latino = /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}]+$/u;
+    const hojas = [...atlas.hojas, ...atlas.detalle.flatMap((d) => leerAtlas(d.url).hojas)];
+    for (const h of hojas) {
+      expect(dentro(CAJA_BASE, [h.caja[0], h.caja[1]]) && dentro(CAJA_BASE, [h.caja[2], h.caja[3]])).toBe(true);
+      for (const l of h.lugares) {
+        expect(l[2], l[2]).toMatch(latino);
+        if (l[5] !== undefined) expect(l[5], l[5]).toMatch(latino);
+      }
+    }
+  });
+  it("fuera de España las ciudades llevan su nombre en cada idioma; en España, el de allí", () => {
+    const berlin = leerAtlas(atlas.detalle.find((d) => d.url.includes("berghain"))!.url).hojas[0].lugares.find((l) => l[5] === "Berlin");
+    expect(berlin?.[2]).toBe("Berlín");
+    expect(berlin?.[4]).toBeNull();
+    const ciudades = atlas.hojas.slice(1).flatMap((r) => r.lugares);
+    expect(ciudades.find((l) => l[2] === "València")?.[5]).toBeUndefined();
+    expect(ciudades.some((l) => l[2] === "Valencia")).toBe(false);
+  });
+  it("una ciudad que ya se rotulaba en el mundo no desaparece al entrar en su región", () => {
+    const [mundo, ...regiones] = atlas.hojas;
+    for (const r of regiones) {
+      for (const l of r.lugares) {
+        const [x, y] = [l[0] * r.paso, l[1] * r.paso];
+        if (mundo.lugares.some((m) => Math.hypot(m[0] * mundo.paso - x, m[1] * mundo.paso - y) < 25)) expect(l[4], l[2]).toBe(r.desde);
+      }
+    }
   });
 });
 
 describe("dibujo", () => {
-  const base = JSON.parse(readFileSync(`public${URL_MAPA_BASE}`, "utf8")) as MapaBase;
-  const dibujo = preparar(base, { mar: "Mar\nMediterráneo", saler: "Carretera de El Saler" });
+  const [base] = leerAtlas(URL_HOJA_RUTA).hojas;
+  const atlas = leerAtlas(URL_ATLAS);
+  const textos = { mar: "Mar\nMediterráneo", saler: "Carretera de El Saler", ingles: false };
+  const dibujo = preparar(base, textos);
 
   it("prepara las líneas en trozos con su caja y no pierde ninguna capa", () => {
-    for (const capa of [dibujo.costa, dibujo.orilla, dibujo.saler, ...dibujo.vias]) {
+    for (const capa of [dibujo.costa, dibujo.orilla, dibujo.saler, dibujo.rios, ...dibujo.vias]) {
       expect(capa.length).toBeGreaterThan(0);
       for (const t of capa.slice(0, 50)) {
         expect(t.pts.length).toBeGreaterThanOrEqual(4);
@@ -125,6 +250,8 @@ describe("dibujo", () => {
       }
     }
     expect(dibujo.mar.length).toBe(base.mar.length);
+    expect(dibujo.caja).toEqual(base.caja);
+    expect(dibujo.desde).toBe(base.desde);
   });
   it("rotula la CV-500 sobre la carretera, la Albufera, el mar y València", () => {
     const escudos = dibujo.rotulos.filter((r) => r.estilo === "via");
@@ -144,10 +271,37 @@ describe("dibujo", () => {
     expect(albufera.y).toBeGreaterThan(proyectar(39.39, 0)[1]);
     expect(albufera.y).toBeLessThan(proyectar(39.28, 0)[1]);
   });
-  it("la escala gráfica da distancias redondas", () => {
+  it("ningún rótulo de una hoja sale antes que su hoja", () => {
+    for (const hoja of [base, ...atlas.hojas]) for (const r of preparar(hoja, textos).rotulos) expect(r.desde).toBeGreaterThanOrEqual(hoja.desde);
+  });
+  it("lo que es de la Ruta (la CV-500, la Albufera, el nombre del mar) no sale en las demás hojas", () => {
+    // El mundo, las regiones y las hojas de detalle de fuera: algunas tienen lagos, pero ninguno es la Albufera.
+    const otras = [...atlas.hojas, ...atlas.detalle.filter((d) => d.url !== URL_HOJA_RUTA).flatMap((d) => leerAtlas(d.url).hojas)];
+    expect(otras.some((h) => h.orilla.length > 0)).toBe(true);
+    for (const hoja of otras) {
+      const d = preparar(hoja, textos);
+      expect(d.rotulos.filter((r) => r.estilo === "via" || r.estilo === "agua")).toEqual([]);
+      expect(d.saler).toEqual([]);
+    }
+  });
+  it("las ciudades del mundo se rotulan en el idioma de la página y caen donde están", () => {
+    const [mundo] = atlas.hojas;
+    const es = preparar(mundo, textos).rotulos.map((r) => r.texto);
+    const en = preparar(mundo, { ...textos, ingles: true }).rotulos.map((r) => r.texto);
+    expect(es).toContain("Londres");
+    expect(en).toContain("London");
+    expect(en).not.toContain("Londres");
+    const londres = preparar(mundo, textos).rotulos.find((r) => r.texto === "Londres")!;
+    const [x, y] = proyectar(51.5, -0.12);
+    expect(Math.hypot(londres.x - x, londres.y - y)).toBeLessThan(15);
+  });
+  it("la escala gráfica da distancias redondas, también lejos de la Ruta", () => {
     expect(escalaGrafica(12.3)).toEqual({ px: 62, texto: "5 km" });
     expect(escalaGrafica(240)).toEqual({ px: 120, texto: "500 m" });
     expect(escalaGrafica(3.4).texto).toBe("20 km");
+    expect(escalaGrafica(0.04).texto).toBe("2000 km");
+    // En Berlín una unidad del mapa son 787 m: los mismos píxeles miden menos.
+    expect(escalaGrafica(12.3, 0.787)).toEqual({ px: 78, texto: "5 km" });
   });
 });
 
@@ -206,6 +360,52 @@ describe("vista", () => {
     expect(pasoRedondo(0.23)).toBeCloseTo(0.5, 9);
     expect(pasoRedondo(11)).toBe(20);
     expect(pasoRedondo(1)).toBe(1);
+  });
+});
+
+describe("vuelos largos", () => {
+  const ruta = { x: 0, y: 0, k: 12 };
+  const berlin = { x: 1180, y: -1617, k: 40 };
+  const todo = { x: -2900, y: 1800, k: 0.04 };
+  const pasos = Array.from({ length: 41 }, (_, i) => i / 40);
+
+  it.each([
+    ["de la Ruta a Berlín", ruta, berlin],
+    ["de Berlín a la Ruta", berlin, ruta],
+    ["de la Ruta a todo", ruta, todo],
+    ["de todo a Berlín", todo, berlin],
+  ])("%s: sale de una vista, llega a la otra y no se desvía del camino entre las dos", (_, a, b) => {
+    const via = trayecto(a, b, ancho);
+    const v0 = via(0);
+    expect(v0.x).toBeCloseTo(a.x, 6);
+    expect(v0.y).toBeCloseTo(a.y, 6);
+    expect(v0.k).toBeCloseTo(a.k, 6);
+    expect(via(1)).toEqual(b);
+    const largo = Math.hypot(b.x - a.x, b.y - a.y);
+    let antes = -1e-9;
+    for (const e of pasos) {
+      const v = via(e);
+      // Siempre sobre el segmento que une los dos centros, y siempre hacia delante.
+      const avance = ((v.x - a.x) * (b.x - a.x) + (v.y - a.y) * (b.y - a.y)) / largo ** 2;
+      expect(avance).toBeGreaterThanOrEqual(antes - 1e-9);
+      expect(avance).toBeLessThanOrEqual(1 + 1e-9);
+      expect(Math.abs((v.x - a.x) * (b.y - a.y) - (v.y - a.y) * (b.x - a.x)) / largo).toBeLessThan(1e-6);
+      expect(Number.isFinite(v.k) && v.k > 0).toBe(true);
+      antes = avance;
+    }
+  });
+  it("entre dos sitios lejanos a la misma escala se aleja a mitad de camino hasta ver los dos", () => {
+    const valencia = { x: 0, y: 0, k: 40 };
+    const via = trayecto(valencia, berlin, ancho);
+    const medio = via(0.5);
+    expect(medio.k).toBeLessThan(1);
+    // Desde arriba se ve mucho más que al salir, pero no más que el mundo entero.
+    expect(medio.k).toBeGreaterThan(0.01);
+  });
+  it("sin moverse del sitio solo cambia la escala, sin dividir por cero", () => {
+    const via = trayecto(ruta, { ...ruta, k: 48 }, movil);
+    expect(via(0.5)).toEqual({ x: 0, y: 0, k: 24 });
+    expect(via(1)).toEqual({ x: 0, y: 0, k: 48 });
   });
 });
 
@@ -290,30 +490,45 @@ describe("el club de la URL", () => {
   });
 });
 
-describe("los clubes del mapa salen de las fichas", () => {
+describe("los lugares del mapa salen de las fichas", () => {
   const videos = videosPublicados();
   const ruta = videosDeLaRuta(videos);
-  const lugares = lugaresDelMapa(ruta, "es");
+  const lugares = lugaresDelMapa(videos, "es");
+  const clubes = lugares.filter((l) => l.ruta);
 
-  it("hay vídeos de la Ruta y cada club con coordenadas está en el mapa, una sola vez", () => {
+  it("cada vídeo con coordenadas está en el mapa, una sola vez, y los demás no", () => {
     expect(ruta.length).toBeGreaterThan(0);
-    const enMapa = ruta.filter(enElMapa);
+    const enMapa = videos.filter(enElMapa);
+    expect(enMapa.length).toBeGreaterThan(ruta.length);
     expect(lugares.flatMap((l) => l.videos.map((v) => v.id)).sort()).toEqual(enMapa.map((v) => v.id).sort());
     expect(new Set(lugares.map((l) => l.id)).size).toBe(lugares.length);
   });
-  it("ningún vídeo que no sea de la Ruta se cuela, tenga o no coordenadas", () => {
-    const ids = new Set(lugares.flatMap((l) => l.videos.map((v) => v.id)));
-    for (const v of todosLosVideos()) if (!videosDeLaRuta([v]).length) expect(ids.has(v.id)).toBe(false);
+  it("son de la Ruta los lugares con algún vídeo de la Ruta, y solo esos: por ellos pasa el recorrido", () => {
+    const ruteros = new Set(ruta.map((v) => v.id));
+    expect(clubes.length).toBeGreaterThan(0);
+    for (const l of lugares) expect(l.ruta === true, l.id).toBe(l.videos.some((v) => ruteros.has(v.id)));
+    for (const l of clubes) expect(dentro(CAJA_RUTA, [l.x, l.y]), l.id).toBe(true);
+    // Solo con los vídeos de la Ruta salen los mismos clubes: es lo que enseñan la portada y las fichas.
+    expect(lugaresDelMapa(ruta, "es").map((l) => l.id).sort()).toEqual(clubes.map((l) => l.id).sort());
+    expect(paradas(clubes).flatMap((p) => p.ids).sort()).toEqual(clubes.map((l) => l.id).sort());
   });
-  it("todos caen dentro del mapa base y llevan nombre, sitio y título", () => {
+  it("todos caen dentro del mapa y llevan nombre, sitio y título", () => {
     for (const l of lugares) {
       expect(dentro(CAJA_BASE, [l.x, l.y])).toBe(true);
       expect(l.rotulo.trim()).not.toBe("");
-      expect(l.rotulo.length).toBeLessThanOrEqual(24);
+      expect(l.rotulo.length, `${l.id}: «${l.rotulo}» es largo para el mapa; pon un nombre corto en lugar.rotulo`).toBeLessThanOrEqual(24);
       expect(l.sitio.trim()).not.toBe("");
       expect(l.videos.length).toBeGreaterThan(0);
       for (const v of l.videos) expect(v.titulo.trim()).not.toBe("");
     }
+  });
+  it("las zonas de Ibiza, Berlín y España tienen lugares, y la de la Ruta, sus clubes", () => {
+    const en = (id: (typeof ZONAS)[number]["id"]) => lugares.filter((l) => dentro(cajaDeZona(id), [l.x, l.y])).map((l) => l.id);
+    expect(en("ibiza")).toEqual(expect.arrayContaining(["amnesia", "dc10", "ku"]));
+    expect(en("berlin")).toEqual(expect.arrayContaining(["berghain", "berlinmakina"]));
+    expect(en("espana")).toEqual(expect.arrayContaining(["florida", "sonar", "spaceofsound", "barraca", "amnesia"]));
+    expect(en("espana")).not.toContain("berghain");
+    expect(en("ruta")).toEqual(expect.arrayContaining(["actv", "spook", "chocolate", "barraca"]));
   });
   it("el minimapa de la portada existe, tiene la proporción de su encuadre y deja dentro a los clubes de la costa", () => {
     const svg = readFileSync(`public${URL_MINIMAPA}`, "utf8");
@@ -324,7 +539,7 @@ describe("los clubes del mapa salen de las fichas", () => {
     expect(svg).not.toMatch(/<script|<image|href=|on\w+=/i);
     expect(Buffer.byteLength(svg)).toBeLessThan(40 * 1024);
     for (const id of ["actv", "spook", "chocolate", "barraca"]) {
-      const l = lugares.find((x) => x.id === id)!;
+      const l = clubes.find((x) => x.id === id)!;
       expect(dentro(CAJA_MINIMAPA, [l.x, l.y])).toBe(true);
     }
   });
@@ -334,16 +549,16 @@ describe("los clubes del mapa salen de las fichas", () => {
     expect(barraca?.videos.map((v) => v.id)).toEqual(["barraca2", "barraca"]);
   });
   it("dos fichas del mismo local con las coordenadas apuntadas con un decimal distinto siguen siendo un solo punto", () => {
-    const barraca = ruta.find((v) => v.id === "barraca")!;
+    const barraca = videos.find((v) => v.id === "barraca")!;
     const copia = { ...barraca, id: "copia", numero: "999", lugar: { ...barraca.lugar!, lat: barraca.lugar!.lat! + 0.00006, lon: barraca.lugar!.lon! - 0.00004 } };
-    const con = lugaresDelMapa([copia, ...ruta], "es");
+    const con = lugaresDelMapa([copia, ...videos], "es");
     expect(con).toHaveLength(lugares.length);
     expect(con.find((l) => l.id === "barraca")?.videos.map((v) => v.id)).toEqual(["copia", "barraca2", "barraca"]);
     // Y el punto es el de la primera ficha que se hizo, no el de la copia.
     expect(con.find((l) => l.id === "barraca")?.x).toBe(lugares.find((l) => l.id === "barraca")?.x);
   });
   it("en inglés llevan los títulos traducidos y los mismos sitios", () => {
-    const en = lugaresDelMapa(ruta, "en");
+    const en = lugaresDelMapa(videos, "en");
     expect(en.map((l) => [l.id, l.x, l.y])).toEqual(lugares.map((l) => [l.id, l.x, l.y]));
     const titulos = new Map(videos.map((v) => [v.id, v.en?.titulo]));
     for (const l of en) for (const v of l.videos) expect(v.titulo).toBe(titulos.get(v.id));

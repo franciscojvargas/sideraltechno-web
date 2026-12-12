@@ -8,43 +8,53 @@ import {
   type Caja,
   type Grupo,
   type LugarMapa,
-  type MapaBase,
+  type Atlas,
   type Margen,
   type Punto,
   type Tamano,
   type Vista,
   AIRE_ROTULO,
+  CAJA_RUTA,
   K_MAX,
   K_RECORRIDO,
   PARAMETRO_LUGAR,
   RADIO_GRUPO,
+  URL_ATLAS,
+  URL_HOJA_RUTA,
   aMapa,
   aPantalla,
   agrupar,
   cajaDe,
+  cajaDeZona,
   cajaRotulo,
   centrar,
   colocarRotulos,
   conjuntos,
   dentro,
   encuadrar,
-  esMapaBase,
+  esAtlas,
   escalaQueSepara,
   escalar,
   kMinima,
+  kmPorUnidad,
   limitar,
   lugarDeUrl,
   paradas,
-  proyectar,
+  seCruzan,
+  trayecto,
 } from "@/lib/mapa";
-import { pedirMapaBase } from "@/lib/mapa-base";
+import { pedirMapa } from "@/lib/mapa-base";
 import { type Dibujo, colocar, dibujar, escalaGrafica, preparar } from "@/lib/mapa-dibujo";
 import type { Textos } from "@/lib/textos";
 import { A_FICHA, COMPARTE, portada } from "@/lib/transiciones";
 
+/** Un acceso rápido: adónde lleva el mapa. Sin caja, a todos los lugares; `ruta` es la vista de partida. */
+export type ZonaMapa = { id: string; nombre: string; caja: Caja | null };
+
 type Props = {
-  /** Los clubes con vídeo, ya proyectados. El orden es su prioridad: los primeros conservan su rótulo si no caben todos. */
+  /** Los lugares con vídeo, ya proyectados. El orden es su prioridad: los primeros conservan su rótulo si no caben todos. */
   lugares: LugarMapa[];
+  zonas: ZonaMapa[];
   idioma: Idioma;
   /** Solo textos: lo que llega por props a un componente cliente no puede llevar funciones. */
   textos: Omit<Textos["mapa"], "cuenta">;
@@ -57,23 +67,26 @@ type Motor = {
   ampliar: (factor: number) => void;
   mover: (dx: number, dy: number) => void;
   restablecer: () => void;
+  irA: (caja: Caja | null) => void;
   traer: (g: Grupo) => void;
   alPintarMarcas: () => void;
   cargar: () => void;
 };
 
-type Vuelo = { m: Punto; s0: Punto; s1: Punto; k0: number; k1: number; t0: number; ms: number };
+/** Un vuelo desliza un punto del mapa (`m`) de un sitio de la pantalla a otro; si va lejos, sigue un camino (`via`). */
+type Vuelo = { m: Punto; s0: Punto; s1: Punto; k0: number; k1: number; t0: number; ms: number; fin: Vista; via?: (e: number) => Vista };
 
-/** El corazón de la Ruta, de la Malvarrosa a Cullera: lo que enseña el mapa al abrirse, junto con todos los clubes. */
-const NUCLEO: Caja = [...proyectar(39.5, -0.47), ...proyectar(39.14, -0.2)];
+/** El corazón de la Ruta, de la Malvarrosa a Cullera: lo que enseña el mapa al abrirse, junto con sus clubes. */
+const NUCLEO = cajaDeZona("ruta");
 /** Aire alrededor de lo que se encuadra: a la derecha caben los rótulos y los botones. */
 const MARGEN: Margen = { arriba: 32, derecha: 72, abajo: 32, izquierda: 32 };
 
 const clave = (g: Grupo) => g.ids.join("+");
 
-// El mapa base se pide una vez por visita (quizá ya lo adelantó el enlace por el que se llegó) y se comprueba antes de dibujarlo.
-function pedirBase(): Promise<MapaBase> {
-  return pedirMapaBase().then((d) => (esMapaBase(d) ? d : Promise.reject(new Error("mapa base: formato"))));
+// Cada fichero del mapa se pide una vez por visita (quizá ya lo adelantó el enlace por el que se llegó) y se comprueba
+// antes de dibujarlo.
+function pedirAtlas(url: string): Promise<Atlas> {
+  return pedirMapa(url).then((d) => (esAtlas(d) ? d : Promise.reject(new Error(`${url}: formato`))));
 }
 
 function escribirUrl(id: string | null) {
@@ -85,11 +98,12 @@ function escribirUrl(id: string | null) {
 }
 
 /**
- * El mapa de la Ruta. Se mueve arrastrando, se amplía con el pellizco, la rueda, el doble toque, los botones o el
- * teclado, y cada club es un botón de verdad sobre el dibujo: al pulsarlo se abre su tarjeta, con el título de sus vídeos
- * y el enlace a la ficha. Todo es propio (un <canvas> y el mapa base de /mapas/ruta-1.json): no se pide nada a terceros.
+ * El mapa: la Ruta del Bakalao y, alejándolo, el resto de los lugares con vídeo. Se mueve arrastrando, se amplía con el
+ * pellizco, la rueda, el doble toque, los botones o el teclado, y cada lugar es un botón de verdad sobre el dibujo: al
+ * pulsarlo se abre su tarjeta, con el título de sus vídeos y el enlace a la ficha. Los accesos rápidos llevan a cada zona.
+ * Todo es propio (un <canvas> y los ficheros de /mapas/): no se pide nada a terceros.
  */
-export function Mapa({ lugares, idioma, textos: t }: Props) {
+export function Mapa({ lugares, zonas, idioma, textos: t }: Props) {
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "fallo">("cargando");
@@ -100,7 +114,7 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
   /** Los clubes que no se separan ni de cerca comparten marca y tarjeta (casi siempre, cada club va solo). */
   const fijos = useMemo(() => conjuntos(lugares), [lugares]);
   /** El recorrido: club a club, de norte a sur. La parada en la que se está es la del club abierto. */
-  const etapas = useMemo(() => paradas(lugares), [lugares]);
+  const etapas = useMemo(() => paradas(lugares.filter((l) => l.ruta)), [lugares]);
   const [enRecorrido, setEnRecorrido] = useState(false);
 
   const id = useId();
@@ -139,7 +153,11 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
     let tam: Tamano = { ancho: 0, alto: 0 };
     let dpr = 1;
     let vista = guardada.current;
-    let dibujo: Dibujo | null = null;
+    const deLaRuta = new Set(lugares.filter((l) => l.ruta).map((l) => l.id));
+    let dibujo: Dibujo = [];
+    /** Las hojas de detalle que hay (el índice del atlas) y las que ya se han pedido. */
+    let indice: Atlas["detalle"] = [];
+    const pedidas = new Set<string>();
     let cuadro = 0;
     let vuelo: Vuelo | null = null;
     let inercia: { vx: number; vy: number; t: number; fin: number } | null = null;
@@ -211,6 +229,9 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
         if (fuera !== (el.dataset.fuera !== undefined)) {
           if (fuera) el.dataset.fuera = "";
           else delete el.dataset.fuera;
+          // El tabulador pasa por las marcas que se ven: las de medio mundo más allá se alcanzan con «Ir a» o con la
+          // lista de debajo, sin que cada pulsación cruce el mapa.
+          el.tabIndex = fuera ? -1 : 0;
         }
       }
     };
@@ -221,10 +242,13 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       if (vuelo) {
         const p = Math.min(1, Math.max(0, (ahora - vuelo.t0) / vuelo.ms));
         const e = 1 - (1 - p) ** 3;
-        const k = vuelo.k0 * (vuelo.k1 / vuelo.k0) ** e;
-        const sx = vuelo.s0[0] + (vuelo.s1[0] - vuelo.s0[0]) * e;
-        const sy = vuelo.s0[1] + (vuelo.s1[1] - vuelo.s0[1]) * e;
-        fijar({ k, x: vuelo.m[0] - (sx - tam.ancho / 2) / k, y: vuelo.m[1] - (sy - tam.alto / 2) / k });
+        if (vuelo.via) fijar(limitar(vuelo.via(e), tam));
+        else {
+          const k = vuelo.k0 * (vuelo.k1 / vuelo.k0) ** e;
+          const sx = vuelo.s0[0] + (vuelo.s1[0] - vuelo.s0[0]) * e;
+          const sy = vuelo.s0[1] + (vuelo.s1[1] - vuelo.s0[1]) * e;
+          fijar({ k, x: vuelo.m[0] - (sx - tam.ancho / 2) / k, y: vuelo.m[1] - (sy - tam.alto / 2) / k });
+        }
         if (p >= 1) vuelo = null;
         else pintar();
       } else if (inercia) {
@@ -240,13 +264,16 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
         else pintar();
       }
       reagrupar();
-      if (dibujo && (!puestos || puestos.k !== vista.k || puestos.version !== version)) {
+      if (dibujo.length && (!puestos || puestos.k !== vista.k || puestos.version !== version)) {
         puestos = { k: vista.k, version, lista: colocar(ctx!, dibujo, vista.k, cajas, anchos, familia) };
       }
       dibujar(ctx!, dibujo, vista, tam, dpr, puestos?.lista ?? [], anchos, familia);
       situar();
+      // En pleno vuelo no: se pedirían las hojas de todo lo que se sobrevuela. La del destino ya se pidió al despegar.
+      if (!vuelo) pedirCercanas(vista);
 
-      const e = escalaGrafica(vista.k);
+      // Lejos de la Ruta, una unidad del mapa no es un kilómetro: la escala gráfica mide con la de donde se mira.
+      const e = escalaGrafica(vista.k, kmPorUnidad(vista.y));
       if (e.texto + e.px !== escala && barra.current && distancia.current) {
         escala = e.texto + e.px;
         barra.current.style.width = `${e.px}px`;
@@ -267,18 +294,25 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
         vuelo = null;
         fijar(destino);
       } else {
-        vuelo = { m: ancla, s0: aPantalla(vista, tam, ancla), s1: aPantalla(destino, tam, ancla), k0: vista.k, k1: destino.k, t0: performance.now(), ms };
+        const s0 = aPantalla(vista, tam, ancla);
+        // Un ancla que ahora no se ve (ir a otra zona, empezar el recorrido desde Berlín, volver a la Ruta desde muy
+        // cerca): deslizarla hasta su sitio mientras cambia la escala sacaría la vista de su camino, y hasta del mapa.
+        // Entonces el vuelo sigue un trayecto: se aleja lo que haga falta, se desplaza y vuelve a acercarse.
+        const lejos = s0[0] < 0 || s0[0] > tam.ancho || s0[1] < 0 || s0[1] > tam.alto;
+        vuelo = { m: ancla, s0, s1: aPantalla(destino, tam, ancla), k0: vista.k, k1: destino.k, t0: performance.now(), ms, fin: destino, ...(lejos && { via: trayecto(vista, destino, tam) }) };
       }
+      pedirCercanas(destino);
       pintar();
     };
 
-    /** La vista de partida: el corazón de la Ruta y todos los clubes, con sitio a la derecha para sus rótulos. */
+    /** La vista de partida: el corazón de la Ruta y sus clubes, con sitio a la derecha para sus rótulos. */
     const inicio = () => {
-      const v = encuadrar(cajaDe([...lugares.map((l): Punto => [l.x, l.y]), [NUCLEO[0], NUCLEO[1]], [NUCLEO[2], NUCLEO[3]]]), tam, MARGEN, 64);
-      if (!lugares.length) return v;
+      const ruteros = lugares.filter((l) => l.ruta);
+      const v = encuadrar(cajaDe([...ruteros.map((l): Punto => [l.x, l.y]), [NUCLEO[0], NUCLEO[1]], [NUCLEO[2], NUCLEO[3]]]), tam, MARGEN, 64);
+      if (!ruteros.length) return v;
       ctx.font = `700 12px ${familia}`;
-      const xs = lugares.map((l) => aPantalla(v, tam, [l.x, l.y])[0]);
-      const derechas = lugares.map((l, i) => xs[i] + AIRE_ROTULO + ctx.measureText(l.rotulo.toLocaleUpperCase("es")).width + l.rotulo.length * 0.48 + 20);
+      const xs = ruteros.map((l) => aPantalla(v, tam, [l.x, l.y])[0]);
+      const derechas = ruteros.map((l, i) => xs[i] + AIRE_ROTULO + ctx.measureText(l.rotulo.toLocaleUpperCase("es")).width + l.rotulo.length * 0.48 + 20);
       // Si un rótulo se saldría por la derecha, el encuadre se corre hacia el mar lo justo (sin sacar ningún club por la izquierda).
       const sobra = Math.max(...derechas) + 12 - tam.ancho;
       const hueco = Math.min(...xs) - MARGEN.izquierda;
@@ -337,42 +371,99 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       cv.height = Math.round(alto * d);
       fijar(vista ? limitar(vista, tam) : inicio());
       kGrupos = 0;
-      // Al cambiar de tamaño el lienzo se borra: se pinta ya, antes de que el navegador enseñe el hueco.
-      cancelAnimationFrame(cuadro);
-      fotograma(performance.now());
       if (primera) {
         primera = false;
         // La URL manda al llegar: /mapa?lugar=barraca abre el mapa en Barraca. Al volver con «Atrás» a un mapa que ya tenía
         // ese club abierto, nada se mueve; y si se vuelve por un enlace sin club, la URL se pone al día con la tarjeta.
+        // Va antes de pintar: /mapa?lugar=berghain se pinta ya en Berlín, sin pasar por la Ruta ni pedir su hoja.
         if (deUrl && deUrl.id !== abiertoAhora.current) {
           apertura.current = { foco: false, animado: false, kMinima: 0 };
           setAbierto(deUrl.id);
           encajar(deUrl.id, false);
         } else if (!deUrl && abiertoAhora.current) escribirUrl(abiertoAhora.current);
       }
+      // Al cambiar de tamaño el lienzo se borra: se pinta ya, antes de que el navegador enseñe el hueco.
+      cancelAnimationFrame(cuadro);
+      fotograma(performance.now());
     };
     const vigia = new ResizeObserver(medir);
     vigia.observe(sup);
 
-    // ── Mapa base ───────────────────────────────────────────────────────────────────────────────────────────────────
+    // ── Las hojas del mapa ──────────────────────────────────────────────────────────────────────────────────────────
+    // Primero, la hoja por la que se abre el mapa (la de la Ruta, casi siempre); el atlas (el mundo y las regiones) llega
+    // después y trae el índice de las demás hojas de detalle, que se piden al acercarse a ellas.
+    const superficieDe = (c: Caja) => (c[2] - c[0]) * (c[3] - c[1]);
+    /** Cuándo falló cada fichero: sin red, no se vuelve a pedir en cada fotograma, sino pasados unos segundos. */
+    const fallos = new Map<string, number>();
     let relojLento: ReturnType<typeof setTimeout> | undefined;
-    const cargar = () => {
-      setEstado("cargando");
-      setLento(false);
+    let relojAtlas: ReturnType<typeof setTimeout> | undefined;
+    let intentosAtlas = 0;
+    const poner = (atlas: Atlas) => {
+      const nuevas = atlas.hojas.map((h) => preparar(h, { mar: t.mar, saler: t.saler, ingles: idioma !== IDIOMA_ORIGINAL }));
+      // De menos a más detalle; a igual detalle, la más grande debajo.
+      dibujo = [...dibujo, ...nuevas].sort((a, b) => a.desde - b.desde || superficieDe(b.caja) - superficieDe(a.caja));
+      puestos = null;
       clearTimeout(relojLento);
-      relojLento = setTimeout(() => vivo && setLento(true), 700);
-      pedirBase()
-        .then(
-          (base) => {
-            if (!vivo) return;
-            dibujo = preparar(base, { mar: t.mar, saler: t.saler });
-            puestos = null;
-            setEstado("listo");
-            pintar();
-          },
-          () => vivo && setEstado("fallo"),
-        )
-        .finally(() => clearTimeout(relojLento));
+      setEstado("listo");
+      pintar();
+    };
+    const pedirHoja = (url: string) => {
+      if (pedidas.has(url) || performance.now() - (fallos.get(url) ?? -Infinity) < 5000) return;
+      pedidas.add(url);
+      pedirAtlas(url).then(
+        (hoja) => {
+          if (!vivo) return;
+          if (url === URL_ATLAS) indice = hoja.detalle;
+          poner(hoja);
+          // Con el índice recién llegado: las hojas de donde se está (o de adonde se va, en pleno vuelo).
+          if (url === URL_ATLAS && vista) pedirCercanas(vuelo?.fin ?? vista);
+        },
+        () => {
+          // Se volverá a pedir cuando la vista pase por ella. Sin nada que enseñar todavía, se dice.
+          pedidas.delete(url);
+          fallos.set(url, performance.now());
+          if (!vivo) return;
+          if (!dibujo.length && !pedidas.size) {
+            clearTimeout(relojLento);
+            setEstado("fallo");
+          }
+          // El atlas hace falta para salir de la Ruta: si la hoja llegó y él no, se insiste sin esperar a un gesto
+          // (a los 5, 15 y 45 segundos).
+          if (url === URL_ATLAS && intentosAtlas < 3) {
+            clearTimeout(relojAtlas);
+            relojAtlas = setTimeout(() => vivo && pedirHoja(URL_ATLAS), 5000 * 3 ** intentosAtlas++);
+          }
+        },
+      );
+    };
+    /**
+     * Pide el atlas, si falta, y las hojas de detalle que tocan una vista cuando está a punto de llegar a su escala. Con
+     * poco margen: al alejarse de la Ruta no se piden las hojas de alrededor, que desde tan lejos no se dibujarían.
+     */
+    function pedirCercanas(v: Vista) {
+      if (!tam.ancho) return;
+      pedirHoja(URL_ATLAS);
+      const mx = (tam.ancho * 0.6) / v.k;
+      const my = (tam.alto * 0.6) / v.k;
+      const cerca: Caja = [v.x - mx, v.y - my, v.x + mx, v.y + my];
+      for (const h of indice) if (v.k >= h.desde * 0.85 && seCruzan(h.caja, cerca)) pedirHoja(h.url);
+    }
+
+    const cargar = () => {
+      fallos.clear();
+      intentosAtlas = 0;
+      clearTimeout(relojAtlas);
+      if (!dibujo.length) {
+        setEstado("cargando");
+        setLento(false);
+        clearTimeout(relojLento);
+        relojLento = setTimeout(() => vivo && setLento(true), 700);
+      }
+      // La hoja de la Ruta no espera al índice: es por donde se abre el mapa, salvo que la URL lleve a un lugar de fuera
+      // o que se vuelva a un mapa que se dejó mirando a otra parte.
+      const destino = lugarDeUrl(new URLSearchParams(window.location.search), lugares);
+      if (vista ? dentro(CAJA_RUTA, [vista.x, vista.y]) : !destino || destino.ruta) pedirHoja(URL_HOJA_RUTA);
+      pedirHoja(URL_ATLAS);
     };
     cargar();
     // La fuente de respaldo (Arimo) puede llegar después del primer dibujo: los rótulos se vuelven a medir.
@@ -609,14 +700,21 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
           const actual = abiertoAhora.current;
           // La misma tarjeta ya abierta: solo se vuelve a traer el club a la vista.
           if (actual && g.ids.includes(actual)) return encajar(actual, true);
-          // (En pleno recorrido, pulsar otro club es saltar a esa parada: el recorrido sigue desde él.)
+          // (En pleno recorrido, pulsar otro club de la Ruta es saltar a esa parada: el recorrido sigue desde él.
+          // Un lugar que no es de la Ruta lo termina.)
+          const elegido = g.ids.find((i) => deLaRuta.has(i)) ?? g.ids[0];
+          if (!deLaRuta.has(elegido)) setEnRecorrido(false);
           apertura.current = { foco: true, animado: true, kMinima: 0 };
-          setAbierto(g.ids[0]);
-          escribirUrl(g.ids[0]);
+          setAbierto(elegido);
+          escribirUrl(elegido);
           return;
         }
-        // Varios clubes que de cerca son marcas distintas: el mapa se acerca lo justo para separarlos.
-        animar(centrar([g.x, g.y], Math.max(vista.k * 1.5, escalaQueSepara(partes)), tam), [g.x, g.y], 320);
+        // Varios lugares que de cerca son marcas distintas: el mapa se acerca lo justo para separarlos, pero nunca más
+        // de lo que deja verlos a todos (desde el mundo, el grupo de España se abre en España, no entre dos clubes vecinos).
+        const caja = cajaDe(partes.map((p): Punto => [p.x, p.y]));
+        const caben = encuadrar(caja, tam, MARGEN);
+        const k = Math.max(vista.k * 1.5, Math.min(escalaQueSepara(partes), caben.k));
+        animar(k > caben.k ? centrar([g.x, g.y], k, tam) : centrar([(caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2], k, tam, MARGEN), [g.x, g.y], 320);
       },
       encajar,
       ampliar(factor) {
@@ -632,6 +730,12 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       restablecer() {
         const destino = inicio();
         animar(destino, [destino.x, destino.y], 360);
+      },
+      irA(caja) {
+        if (!vista) return;
+        // Sin caja, todo: los lugares que haya, con el aire de siempre. La Ruta es la vista de partida.
+        const destino = caja === NUCLEO ? inicio() : encuadrar(caja ?? cajaDe(lugares.map((l): Punto => [l.x, l.y])), tam, MARGEN, 64);
+        animar(destino, [destino.x, destino.y], 400);
       },
       traer(g) {
         if (!vista || punteros.size) return;
@@ -653,6 +757,7 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       clearTimeout(relojPista);
       clearTimeout(relojArrastre);
       clearTimeout(relojLento);
+      clearTimeout(relojAtlas);
       // Al volver a la página (Next la esconde, no la desmonta), la pista de la rueda no sigue ahí.
       setPista((p) => (p.visible ? { ...p, visible: false } : p));
       for (const el of [capa, sup.parentElement]) el?.removeEventListener("scroll", recolocar);
@@ -667,7 +772,7 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
       for (const tipo of ["gesturestart", "gesturechange", "gestureend"]) sup.removeEventListener(tipo, alGesto);
       delete sup.dataset.arrastra;
     };
-  }, [lugares, fijos, t.mar, t.saler, t.rueda, t.ruedaMac]);
+  }, [lugares, fijos, idioma, t.mar, t.saler, t.rueda, t.ruedaMac]);
 
   // Las marcas recién pintadas se miden (para elegir el lado de cada rótulo) y se ponen en su sitio antes de verse.
   useLayoutEffect(() => {
@@ -719,6 +824,12 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
   };
   const nombreDe = (n: number) => (etapas[n]?.ids ?? []).map((i) => nombres.get(i)?.rotulo).filter(Boolean).join(", ");
 
+  // Ir a una zona deja atrás la tarjeta abierta (y el recorrido): su lugar puede quedar a medio mundo de allí.
+  const irAZona = (z: ZonaMapa) => {
+    if (abierto) cerrar(false);
+    motor.current?.irA(z.id === "ruta" ? NUCLEO : z.caja);
+  };
+
   const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape" && abierto) {
       e.preventDefault();
@@ -751,6 +862,16 @@ export function Mapa({ lugares, idioma, textos: t }: Props) {
 
   return (
     <div className="mapa-bloque" onKeyDown={alTeclear}>
+      {zonas.length > 1 && (
+        <div className="mapa-zonas" role="group" aria-label={t.irA}>
+          <span className="etiqueta" aria-hidden="true">{t.irA}</span>
+          {zonas.map((z) => (
+            <button key={z.id} type="button" onClick={() => irAZona(z)}>
+              {z.nombre}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mapa">
         <div ref={superficie} className="mapa-superficie" tabIndex={0} role="group" aria-label={t.region} aria-describedby={`${id}-ayuda`} onKeyDown={alTeclearMapa}>
           <canvas ref={lienzo} aria-hidden="true" />

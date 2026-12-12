@@ -15,6 +15,7 @@ instagram: DfW-Cc6Tupi
 tiktok: "7704656114750688534"
 lugar:
   nombre: Sala Sonora
+  rotulo: Sonora
   municipio: Erandio
   provincia: Bizkaia
   pais: España

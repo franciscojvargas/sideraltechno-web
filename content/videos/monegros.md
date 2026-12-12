@@ -15,6 +15,7 @@ instagram: DfCAOVDznOw
 tiktok: "7702156483630271766"
 lugar:
   nombre: Monegros Desert Festival (finca de Las Peñetas)
+  rotulo: Monegros
   municipio: Fraga
   provincia: Huesca
   pais: España

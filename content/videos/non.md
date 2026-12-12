@@ -15,6 +15,7 @@ instagram: Dgf1JGbzfxg
 tiktok: "7715154683442105622"
 lugar:
   nombre: NON · Night's Original Noise
+  rotulo: NON
   municipio: Lemoa
   provincia: Bizkaia
   pais: España

@@ -15,6 +15,7 @@ instagram: DfzXB92zz6G
 tiktok: "7708746761170406678"
 lugar:
   nombre: LAB theClub (antigua Sala Macumba)
+  rotulo: Space of Sound
   municipio: Madrid
   provincia: Madrid
   pais: España
