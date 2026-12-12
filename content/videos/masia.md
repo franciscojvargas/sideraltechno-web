@@ -15,6 +15,7 @@ instagram: DfEd7vNzEaI
 tiktok: "7702156983113223446"
 lugar:
   nombre: Discoteca Masía
+  rotulo: Masía
   municipio: Segorbe
   provincia: Castellón
   pais: España

@@ -15,6 +15,7 @@ instagram: DgXb5zrzY_J
 tiktok: "7713948543895162115"
 lugar:
   nombre: Ku (hoy [UNVRS])
+  rotulo: Ku
   municipio: Sant Antoni de Portmany (Sant Rafel)
   provincia: Illes Balears
   pais: España

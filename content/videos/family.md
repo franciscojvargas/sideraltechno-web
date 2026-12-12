@@ -15,6 +15,7 @@ instagram: DgASb1tz2s9
 tiktok: "7710610038850604310"
 lugar:
   nombre: "Km 96 de la carretera Madrid–Ciudad Real"
+  rotulo: Family Club
   municipio: Sonseca
   provincia: Toledo
   pais: España

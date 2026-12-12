@@ -150,21 +150,24 @@ export function videosDeLaRuta(videos: Video[]): Video[] {
   return videos.filter((v) => v.etiquetas.some((e) => e.trim().toLowerCase() === ETIQUETA_RUTA));
 }
 
-/** Si la ficha sale en el mapa: es de la Ruta y su lugar tiene coordenadas. */
+/** Si la ficha sale en el mapa: su lugar tiene coordenadas. */
 export function enElMapa(v: Video): v is Video & { lugar: NonNullable<Video["lugar"]> & { lat: number; lon: number } } {
-  return v.lugar?.lat !== undefined && v.lugar.lon !== undefined && videosDeLaRuta([v]).length === 1;
+  return v.lugar?.lat !== undefined && v.lugar.lon !== undefined;
 }
 
 /** Dos fichas a menos de esta distancia (km) hablan del mismo local. */
 const MISMO_SITIO = 0.03;
 
 /**
- * Los clubes del mapa. Dos vídeos del mismo sitio (Barraca) son un solo punto con dos fichas; el nombre y el id son
- * los del primero que se hizo. Salen por orden de importancia (más vídeos, y después el más reciente): si dos rótulos
- * no caben, se queda el del primero. `videos` llega como en el índice, del más reciente al más antiguo.
+ * Los lugares del mapa: cada vídeo con coordenadas. Dos vídeos del mismo sitio (Barraca) son un solo punto con dos
+ * fichas; el nombre y el id son los del primero que se hizo. Los de la Ruta del Bakalao van marcados: por ellos pasa el
+ * recorrido y con ellos se abre el mapa. Salen por orden de importancia (primero los de la Ruta; después, más vídeos, y
+ * después el más reciente): si dos rótulos no caben, se queda el del primero, y ese es también el orden en que el
+ * tabulador recorre las marcas. `videos` llega como en el índice, del más reciente al más antiguo.
  */
 export function lugaresDelMapa(videos: Video[], idioma: Idioma): LugarMapa[] {
   type EnMapa = Video & { lugar: { lat: number; lon: number } };
+  const ruteros = new Set(videosDeLaRuta(videos).map((v) => v.id));
   const sitios: { x: number; y: number; videos: EnMapa[] }[] = [];
   for (const v of videos) {
     if (!enElMapa(v)) continue;
@@ -174,8 +177,9 @@ export function lugaresDelMapa(videos: Video[], idioma: Idioma): LugarMapa[] {
     if (sitio) sitio.videos.push(v);
     else sitios.push({ x, y, videos: [v] });
   }
+  const deLaRuta = (s: { videos: EnMapa[] }) => (s.videos.some((v) => ruteros.has(v.id)) ? 1 : 0);
   return sitios
-    .sort((a, b) => b.videos.length - a.videos.length)
+    .sort((a, b) => deLaRuta(b) - deLaRuta(a) || b.videos.length - a.videos.length)
     .map(({ videos: vs }) => {
       const primero = vs.reduce((a, b) => (a.numero.localeCompare(b.numero) <= 0 ? a : b));
       const lugar = primero.lugar;
@@ -183,10 +187,11 @@ export function lugaresDelMapa(videos: Video[], idioma: Idioma): LugarMapa[] {
       return {
         id: primero.id,
         rotulo: lugar.rotulo ?? lugar.nombre,
-        sitio: [lugar.municipio ?? lugar.nombre, lugar.provincia].filter(Boolean).join(", "),
+        sitio: [lugar.municipio ?? lugar.nombre, lugar.provincia ?? lugar.pais].filter(Boolean).join(", "),
         x,
         y,
         ...(vs.some((v) => v.lugar.aproximado) && { aproximado: true as const }),
+        ...(vs.some((v) => ruteros.has(v.id)) && { ruta: true as const }),
         videos: vs.map((v) => {
           const t = enIdioma(v, idioma);
           return { id: v.id, titulo: t.titulo, ...(t.idiomaFicha !== idioma && { lang: t.idiomaFicha }) };

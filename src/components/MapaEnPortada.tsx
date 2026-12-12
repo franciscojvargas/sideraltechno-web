@@ -25,10 +25,10 @@ export function MapaEnPortada({ idioma, lugares, videos }: Props) {
         <Minimapa lugares={lugares} className="lg:col-start-2 lg:row-start-1" />
         <div className="lg:col-start-1 lg:row-start-1">
           <p className="etiqueta flex flex-wrap gap-x-5 gap-y-2 tabular-nums">
-            <span>{t.mapa.serie}</span>
-            <span>{t.mapa.cuenta(lugares.length, videos)}</span>
+            <span>{t.portada.mapaSerie}</span>
+            <span>{t.portada.mapaCuenta(lugares.length, videos)}</span>
           </p>
-          <h2 id="titulo-ruta" className="titular mt-5 text-[clamp(2rem,4.6vw,4.5rem)]">{t.mapa.titulo}</h2>
+          <h2 id="titulo-ruta" className="titular mt-5 text-[clamp(2rem,4.6vw,4.5rem)]">{t.portada.mapaTitulo}</h2>
           <span className="regla mt-7" />
           <p className="mt-7 max-w-lg text-lg leading-relaxed text-gris">{t.portada.mapa}</p>
           <EnlaceMapa href={ruta(idioma, "/mapa")} className="puerta-enlace boton-secundario mt-8 justify-center border-blanco/35 py-[0.9rem] text-[0.8125rem] font-bold">
