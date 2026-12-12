@@ -138,6 +138,11 @@ const es = {
     masVideos: "Más vídeos",
     verTodos: "Ver todos",
     enMapa: "Ver en el mapa",
+    enElMapa: "En el mapa de la Ruta",
+    verClubEnMapa: (club: string) => `Ver ${club} en el mapa de la Ruta`,
+    cerca: "Clubes cerca",
+    aKm: (km: string) => `a ${km} km`,
+    enLineaRecta: "Distancias en línea recta.",
   },
 
   noEncontrado: {
@@ -298,6 +303,11 @@ const en: Textos = {
     masVideos: "More videos",
     verTodos: "See all",
     enMapa: "See on the map",
+    enElMapa: "On the map of the Ruta",
+    verClubEnMapa: (club: string) => `See ${club} on the map of the Ruta`,
+    cerca: "Clubs nearby",
+    aKm: (km: string) => `${km} km away`,
+    enLineaRecta: "Straight-line distances.",
   },
 
   noEncontrado: {

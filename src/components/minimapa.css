@@ -1,0 +1,37 @@
+/* El minimapa de la Ruta (Minimapa.tsx): en la puerta de la portada y en las fichas de los clubes del mapa.
+   Solo lo común. Este fichero lo cargan todas las fichas (comparten ruta), también las que no tienen minimapa: por eso
+   el club destacado y su nombre van con estilos en línea, que solo pesan en las fichas que los llevan.
+   El mismo orden de capas que Tailwind, por si este fichero llega antes que globals.css. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .minimapa {
+    aspect-ratio: 16 / 10;
+    transition: border-color 0.3s ease;
+  }
+  /* Los clubes: los mismos puntos que en el mapa. */
+  .minimapa > span {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: -0.3125rem 0 0 -0.3125rem;
+    border-radius: 9999px;
+    background: var(--blanco);
+    box-shadow: 0 0 0 3px var(--carbon);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :has(> .minimapa):hover > .minimapa {
+      border-color: var(--gris-2);
+    }
+  }
+  /* Alto contraste: el dibujo es claro y necesita su fondo oscuro; los puntos son fondos, y conservan su color. */
+  @media (forced-colors: active) {
+    .minimapa,
+    .minimapa > span {
+      forced-color-adjust: none;
+    }
+    .minimapa {
+      background: var(--carbon);
+    }
+  }
+}

@@ -300,6 +300,15 @@ export function colocarRotulos(marcas: { x: number; y: number; ancho: number; al
   });
 }
 
+/** Los clubes del mapa más cercanos a uno, del más próximo al más lejano, con la distancia en km en línea recta. */
+export function cercanos<L extends Pick<LugarMapa, "id" | "x" | "y">>(lugar: Pick<LugarMapa, "id" | "x" | "y">, lugares: L[], cuantos = 3): { lugar: L; km: number }[] {
+  return lugares
+    .filter((l) => l.id !== lugar.id)
+    .map((l) => ({ lugar: l, km: Math.hypot(l.x - lugar.x, l.y - lugar.y) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, cuantos);
+}
+
 /** El lugar al que apunta ?lugar=…: por su id o por el de cualquiera de sus vídeos. Lo desconocido se ignora. */
 export function lugarDeUrl(params: URLSearchParams, lugares: LugarMapa[]): LugarMapa | null {
   const id = params.get(PARAMETRO_LUGAR);
