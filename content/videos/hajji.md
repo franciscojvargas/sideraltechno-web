@@ -181,7 +181,7 @@ preguntasAbiertas:
   - "¿Qué sesión te enganchó al techno?"
   - "¿En qué club de Salamanca fue el concurso que ganó?"
   - "¿Cuándo fue su primera noche en Florida 135?"
-relacionados: [tunegirl, florida, monegros, mulero]
+relacionados: [tunegirl, florida, monegros, omen]
 cuentas:
   - { red: instagram, usuario: fatimahajji, nombre: "Fatima Hajji" }
   - { red: instagram, usuario: pandorasevilla, nombre: "Pandora Sevilla" }

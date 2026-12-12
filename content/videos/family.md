@@ -192,7 +192,7 @@ noDicho:
   - "El aforo: 4.500 personas según Mixmag y 5.000 según El Español."
   - "Que el all night long de Mulero de 2013 fuera el primero del mundo: solo lo dice Mixmag."
   - "Los años que estuvo abierto al despedirse: 29 según Wololo, «casi 30» según El Español. El vídeo dice «casi treinta años»."
-relacionados: [mulero, florida, coliseum]
+relacionados: [omen, florida, coliseum]
 cuentas:
   - { red: instagram, usuario: luismf_luismifamily, nombre: "Luis MF (Luismi Family)" }
   - { red: instagram, usuario: luismidelpino, nombre: "Luismi del Pino" }

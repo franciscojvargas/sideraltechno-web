@@ -80,6 +80,9 @@ const nextConfig: NextConfig = {
       { source: `/${original}/pagina/:n(${N})`, destination: "/pagina/:n", permanent: true },
       ...otros.map((i) => ({ source: `/${i}/pagina/1`, destination: `/${i}`, permanent: true })),
       { source: `/${original}/videos/:id(${ID})/og.png`, destination: "/videos/:id/og.png", permanent: true },
+      // Un vídeo retirado lleva a la ficha del que lo sustituye: el 004 (Óscar Mulero) a The Omen (051), que cuenta su historia entera.
+      { source: "/videos/mulero", destination: "/videos/omen", permanent: true },
+      ...otros.map((i) => ({ source: `/${i}/videos/mulero`, destination: `/${i}/videos/omen`, permanent: true })),
       // Las imágenes sociales cambiaron de nombre: las vistas previas ya guardadas siguen funcionando.
       { source: "/opengraph-image", destination: "/og.png", permanent: true },
       { source: `/videos/:id(${ID})/opengraph-image`, destination: "/videos/:id/og.png", permanent: true },
