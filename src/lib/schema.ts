@@ -110,7 +110,7 @@ export const VideoFrontmatterSchema = z.object({
   actualizado: fecha.optional(),
   /** Código del reel: instagram.com/sideral_techno/reel/<instagram> */
   instagram: z.string().regex(/^[A-Za-z0-9_-]+$/, "solo el código del reel").optional(),
-  /** tiktok.com/@sideraltechno/video/<tiktok> */
+  /** tiktok.com/@sideral_techno/video/<tiktok> */
   tiktok: z.string().regex(/^\d+$/, "solo el número del vídeo").optional(),
   lugar: LugarSchema.optional(),
   etiquetas: z.array(z.union([z.string(), z.number()]).transform(String)).default([]),

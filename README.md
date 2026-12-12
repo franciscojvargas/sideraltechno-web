@@ -2,7 +2,7 @@
 
 Cultura techno en vídeos cortos. Cada dato, con su fuente.
 
-**[sideraltechno.com](https://sideraltechno.com)** · [Instagram](https://www.instagram.com/sideral_techno/) · [TikTok](https://www.tiktok.com/@sideraltechno)
+**[sideraltechno.com](https://sideraltechno.com)** · [Instagram](https://www.instagram.com/sideral_techno/) · [TikTok](https://www.tiktok.com/@sideral_techno)
 
 Sideral Techno cuenta la historia de clubs, festivales, artistas y la ciencia del sonido en la pista. En vídeos cortos para Instagram y TikTok.
 Esta web es su archivo: cada vídeo tiene su página con un texto breve, las cifras que se dicen y las fuentes de cada una.
