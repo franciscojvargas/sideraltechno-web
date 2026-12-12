@@ -20,6 +20,8 @@ lugar:
   pais: España
   lat: 39.41063
   lon: -0.33529
+  # Spook Factory abre en 1984 (cifras). La ficha no da año de cierre.
+  abre: 1984
 etiquetas: [spook, spook factory, pinedo, valència, ruta del bakalao, ruta destroy, san francisco, bernardino solís, fran lenaers, front 242, murciélago, wolfgang flür]
 guion:
   - { clave: gancho, texto: "¿Por qué nadie quería irse de Spook?" }

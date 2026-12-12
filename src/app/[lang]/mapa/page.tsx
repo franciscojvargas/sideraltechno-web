@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Cuadricula } from "@/components/Cuadricula";
 import { type ZonaMapa, Mapa } from "@/components/Mapa";
 import { Pagina } from "@/components/Pagina";
-import { enElMapa, enIdioma, lugaresDelMapa, tarjeta, todosLosVideos, videosDeLaRuta, videosPublicados } from "@/lib/content";
+import { enElMapa, enIdioma, hechosDeLaRuta, lugaresDelMapa, tarjeta, todosLosVideos, videosDeLaRuta, videosPublicados } from "@/lib/content";
 import { idiomaActual, idiomaDesconocido } from "@/lib/idioma-actual";
 import { IDIOMAS, IDIOMA_ORIGINAL, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
 import { ZONAS, cajaDeZona, dentro } from "@/lib/mapa";
@@ -100,7 +100,7 @@ export default async function PaginaMapa() {
           <p className="mapa-intro">{t.mapa.intro}</p>
         </header>
 
-        <Mapa lugares={lugares} zonas={zonas} idioma={idioma} textos={textosMapa} />
+        <Mapa lugares={lugares} zonas={zonas} hechos={hechosDeLaRuta(todos, idioma)} idioma={idioma} textos={textosMapa} />
         <p className="mapa-sin-js">{t.mapa.sinJs}</p>
         <p className="mapa-nota">{t.mapa.aviso}</p>
 

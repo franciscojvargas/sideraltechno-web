@@ -3,7 +3,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import type { Tarjeta } from "./catalogo.ts";
 import { type Idioma, IDIOMA_ORIGINAL } from "./idiomas.ts";
-import { type LugarMapa, ETIQUETA_RUTA, proyectar } from "./mapa.ts";
+import { type HechoMapa, type Horquilla, type LugarMapa, ANOS_RUTA, ETIQUETA_RUTA, proyectar } from "./mapa.ts";
 import { VideoFrontmatterSchema, type Video, type VideoFrontmatter } from "./schema.ts";
 
 const RAIZ = path.join(process.cwd(), "content", "videos");
@@ -155,6 +155,43 @@ export function enElMapa(v: Video): v is Video & { lugar: NonNullable<Video["lug
   return v.lugar?.lat !== undefined && v.lugar.lon !== undefined;
 }
 
+type Epoca = number | { desde: number; hasta: number };
+const horquilla = (e: Epoca): Horquilla => (typeof e === "number" ? [e, e] : [e.desde, e.hasta]);
+function horquillas(lugares: { abre?: Epoca; cierra?: Epoca }[]): Pick<LugarMapa, "abre" | "cierra"> {
+  const abre = lugares.find((l) => l.abre !== undefined)?.abre;
+  const cierra = lugares.find((l) => l.cierra !== undefined)?.cierra;
+  return { ...(abre !== undefined && { abre: horquilla(abre) }), ...(cierra !== undefined && { cierra: horquilla(cierra) }) };
+}
+
+/**
+ * Lo que las fichas de la Ruta cuentan de cada año: las cifras cuyo dato lleva un año de los que recorre «año a año»
+ * («1984», «Hacia 1980»). Cada una es de su ficha, con sus fuentes allí. Primero hablan los clubes: de una ficha que no
+ * es de un lugar del mapa solo se toman los años de los que ningún club dice nada («hacia 1996, la Ruta se apagó»).
+ */
+export function hechosDeLaRuta(videos: Video[], idioma: Idioma): HechoMapa[] {
+  const hechos: (HechoMapa & { club: boolean })[] = [];
+  for (const v of videosDeLaRuta(videos)) {
+    const t = enIdioma(v, idioma);
+    v.cifras.forEach((c, i) => {
+      const texto = t.cifras[i]?.texto;
+      if (!texto) return;
+      for (const ano of new Set((c.dato.match(/\b(?:19|20)\d\d\b/g) ?? []).map(Number))) {
+        if (ano < ANOS_RUTA[0] || ano > ANOS_RUTA[1]) continue;
+        const club = enElMapa(v);
+        const nombre = club ? (v.lugar.rotulo ?? v.lugar.nombre) : undefined;
+        // Dos fichas del mismo club cuentan a veces lo mismo del mismo año: se queda la más reciente.
+        if (nombre && hechos.some((h) => h.ano === ano && h.nombre === nombre)) continue;
+        hechos.push({ ano, id: v.id, ...(nombre && { nombre }), texto, ...(t.idiomaFicha !== idioma && { lang: t.idiomaFicha }), club });
+      }
+    });
+  }
+  const conClub = new Set(hechos.filter((h) => h.club).map((h) => h.ano));
+  return hechos
+    .filter((h) => h.club || !conClub.has(h.ano))
+    .sort((a, b) => a.ano - b.ano)
+    .map(({ ano, id, nombre, texto, lang }) => ({ ano, id, ...(nombre && { nombre }), texto, ...(lang && { lang }) }));
+}
+
 /** Dos fichas a menos de esta distancia (km) hablan del mismo local. */
 const MISMO_SITIO = 0.03;
 
@@ -192,6 +229,8 @@ export function lugaresDelMapa(videos: Video[], idioma: Idioma): LugarMapa[] {
         y,
         ...(vs.some((v) => v.lugar.aproximado) && { aproximado: true as const }),
         ...(vs.some((v) => ruteros.has(v.id)) && { ruta: true as const }),
+        // Las fechas, de la primera ficha del lugar que las dé (dos fichas del mismo club dicen lo mismo).
+        ...horquillas(vs.map((v) => v.lugar)),
         videos: vs.map((v) => {
           const t = enIdioma(v, idioma);
           return { id: v.id, titulo: t.titulo, ...(t.idiomaFicha !== idioma && { lang: t.idiomaFicha }) };

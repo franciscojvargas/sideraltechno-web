@@ -45,6 +45,13 @@ const CorreccionSchema = z.object({
   origen: z.string().optional(),
 });
 
+/**
+ * Cuándo abrió o cerró un lugar: un año o, si las fuentes no coinciden, la horquilla entre la primera versión y la
+ * última. Solo repite lo que la ficha ya cuenta con sus fuentes (en las cifras o en `noDicho`): no añade datos.
+ */
+const ano = z.number().int().min(1900).max(2100);
+const EpocaSchema = z.union([ano, z.object({ desde: ano, hasta: ano }).refine((e) => e.desde < e.hasta, "«desde» va antes que «hasta»")]);
+
 const LugarSchema = z.object({
   nombre: z.string().min(1),
   /** El nombre corto del club en el mapa de la Ruta, si no es `nombre` (ACTV estaba en las Termas Victoria). */
@@ -55,6 +62,9 @@ const LugarSchema = z.object({
   lat: z.number().min(-90).max(90).optional(),
   lon: z.number().min(-180).max(180).optional(),
   aproximado: z.boolean().optional(),
+  /** Para «la Ruta año a año» del mapa. Sin `cierra`: sigue abierto o la ficha no dice cuándo cerró. */
+  abre: EpocaSchema.optional(),
+  cierra: EpocaSchema.optional(),
 });
 
 const CreditosSchema = z.object({

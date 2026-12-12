@@ -20,6 +20,8 @@ lugar:
   pais: España
   lat: 39.25492
   lon: -0.26663
+  # El club celebra 1965; el archivo de Sueca guarda un proyecto de 1968 (cifras y noDicho).
+  abre: { desde: 1965, hasta: 1968 }
 etiquetas: ["barraca", "les palmeres", "sueca", "valència", "ruta destroy", "ruta del bakalao", "albert piron", "vicente pizcueta", "carlos simó", "juan santamaría", "el circo", "caballito"]
 guion:
   - { clave: gancho, texto: "Barraca: ¿la discoteca más antigua de España?" }
