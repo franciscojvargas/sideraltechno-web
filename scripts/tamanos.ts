@@ -1,5 +1,5 @@
 // Peso de las páginas prerenderizadas tras `next build`, con gzip-9 y brotli-11.
-// Falla si el CSS en línea pasa del tope: no depende del contenido y solo crece con el diseño.
+// Falla si el CSS en línea (el de la portada o el del mapa) o el mapa base pasan de su tope: no dependen del contenido.
 // Avisa, sin fallar, si la portada o una ficha pasan de su tope o crecen respecto a la línea base:
 // la portada crece con cada vídeo y un aviso no debe bloquear `npm run publicar`.
 // Los topes se miden en brotli, que es lo que Vercel sirve a los navegadores (content-encoding: br). Con inlineCss, Next repite
@@ -10,16 +10,22 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { IDIOMAS } from "../src/lib/idiomas.ts";
+import { URL_MAPA_BASE } from "../src/lib/mapa.ts";
 
 const APP = ".next/server/app";
 const BASE = "scripts/tamanos-base.json";
 const KIB = 1024;
 const TOPE = {
   portada: 22 * KIB,
-  // La portada lleva además los estilos del índice (src/app/[lang]/indice.css), unos 4 KB.
-  css: 44_000,
+  // La portada lleva además los estilos del índice (src/app/[lang]/indice.css), unos 4 KB, y los de la puerta al mapa (portada.css).
+  // Subió de 44 000 a 45 000 B con el menú del móvil, la línea de carga y la puerta al mapa (dic-2026).
+  css: 45_000,
   ficha: 24 * KIB,
   crecimiento: 0.5 * KIB,
+  // El mapa de la Ruta: su página (con sus estilos, src/app/[lang]/mapa/mapa.css) y el mapa base que pide al abrirse.
+  mapa: 22 * KIB,
+  cssMapa: 48_000,
+  mapaBase: 120 * KIB,
 };
 
 type Peso = { bytes: number; gzip: number; brotli: number };
@@ -46,12 +52,19 @@ if (!existsSync(join(APP, "es.html"))) {
 
 const paginas: Record<string, Peso> = {};
 let css = 0;
+let cssMapa = 0;
 for (const idioma of IDIOMAS) {
   const portada = join(APP, `${idioma}.html`);
   if (!existsSync(portada)) continue;
   const html = readFileSync(portada);
   paginas[`/${idioma}`] = pesar(html);
   css = Math.max(css, cssEnLinea(html.toString("utf8")));
+  const mapa = join(APP, idioma, "mapa.html");
+  if (existsSync(mapa)) {
+    const htmlMapa = readFileSync(mapa);
+    paginas[`/${idioma}/mapa`] = pesar(htmlMapa);
+    cssMapa = Math.max(cssMapa, cssEnLinea(htmlMapa.toString("utf8")));
+  }
   const carpeta = join(APP, idioma, "videos");
   if (!existsSync(carpeta)) continue;
   for (const fichero of readdirSync(carpeta).filter((f) => f.endsWith(".html")).sort()) {
@@ -81,6 +94,24 @@ for (const idioma of IDIOMAS) {
 
 console.log(`CSS en línea: ${css} B${base.css ? ` (antes ${base.css} B)` : ""}`);
 if (css > TOPE.css) errores.push(`el CSS en línea pasa de ${TOPE.css} B`);
+
+for (const idioma of IDIOMAS) {
+  const p = paginas[`/${idioma}/mapa`];
+  if (!p) continue;
+  const antes = base.paginas?.[`/${idioma}/mapa`];
+  console.log(`Mapa /${idioma}: ${kib(p.gzip)} gzip / ${kib(p.brotli)} brotli${antes ? ` (antes ${kib(antes.gzip)} / ${kib(antes.brotli)})` : ""}`);
+  if (p.brotli > TOPE.mapa) avisos.push(`el mapa /${idioma} pasa del tope de ${kib(TOPE.mapa)} brotli`);
+}
+if (cssMapa) {
+  console.log(`CSS en línea del mapa: ${cssMapa} B`);
+  if (cssMapa > TOPE.cssMapa) errores.push(`el CSS en línea del mapa pasa de ${TOPE.cssMapa} B`);
+}
+const mapaBase = join("public", URL_MAPA_BASE);
+if (existsSync(mapaBase)) {
+  const peso = pesar(readFileSync(mapaBase));
+  console.log(`Mapa base ${URL_MAPA_BASE}: ${kib(peso.bytes)}, ${kib(peso.gzip)} gzip / ${kib(peso.brotli)} brotli`);
+  if (peso.brotli > TOPE.mapaBase) errores.push(`el mapa base pasa de ${kib(TOPE.mapaBase)} brotli: menos detalle en scripts/mapa.ts`);
+}
 
 const fichas = Object.entries(paginas).filter(([p]) => p.includes("/videos/"));
 if (fichas.length) {

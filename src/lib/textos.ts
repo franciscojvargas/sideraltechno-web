@@ -15,6 +15,50 @@ const es = {
   enRed: (red: string) => `Sideral Techno en ${red}`,
   seguir: "Seguir en Instagram",
 
+  nav: {
+    principal: "Principal",
+    videos: "Vídeos",
+    mapa: "Mapa",
+    contacto: "Escríbenos",
+  },
+
+  menu: {
+    titulo: "Menú",
+    abrir: "Abrir el menú",
+    cerrar: "Cerrar el menú",
+    videos: "Todos, con buscador",
+    mapa: "La Ruta del Bakalao, club a club",
+    redes: "Síguenos",
+  },
+
+  mapa: {
+    titulo: "Mapa de la Ruta del Bakalao",
+    descripcion: "La Ruta del Bakalao sobre el mapa: los clubes que ya tienen vídeo, cada uno en su sitio y con su ficha.",
+    serie: "Escena española · Ruta del Bakalao",
+    intro: "Cada punto es un club con vídeo propio. Púlsalo y abre su ficha.",
+    aviso: "No es la lista completa de la Ruta: el mapa se llena con cada vídeo nuevo.",
+    cuenta: (clubes: number, videos: number) => `${clubes} ${clubes === 1 ? "club" : "clubes"} · ${videos} ${videos === 1 ? "vídeo" : "vídeos"}`,
+    region: "Mapa interactivo de la Ruta del Bakalao",
+    ayuda: "Arrastra para mover el mapa y pellizca, o usa los botones, para ampliarlo. Con el teclado: las flechas lo mueven y las teclas más y menos lo amplían y lo reducen.",
+    ampliar: "Ampliar",
+    reducir: "Reducir",
+    restablecer: "Ver toda la Ruta",
+    acercar: "Acercar el mapa",
+    rueda: "Ctrl + rueda para ampliar",
+    ruedaMac: "⌘ + rueda para ampliar",
+    cargando: "Cargando el mapa",
+    fallo: "El mapa no se ha podido cargar.",
+    reintentar: "Reintentar",
+    verFicha: "Ver la ficha",
+    cerrar: "Cerrar",
+    aproximado: "Ubicación aproximada",
+    mar: "Mar\nMediterráneo",
+    saler: "Carretera de El Saler",
+    atribucion: "© colaboradores de OpenStreetMap",
+    videos: "Vídeos de la Ruta",
+    sinJs: "El mapa necesita JavaScript. Aquí debajo están todos los vídeos de la Ruta.",
+  },
+
   portada: {
     etiqueta: (usuario: string) => `${usuario} en Instagram y TikTok`,
     titular: "Cultura techno",
@@ -23,6 +67,8 @@ const es = {
     verVideos: (n: number) => `Ver los ${n} vídeos`,
     nuevo: "Nuevo",
     lista: "Vídeos de Sideral Techno",
+    mapa: "Los clubes de la Ruta que ya tienen vídeo, cada uno en su sitio.",
+    verMapa: "Abrir el mapa",
   },
 
   buscador: {
@@ -85,6 +131,7 @@ const es = {
     asuntoCorreccion: "Corrección",
     masVideos: "Más vídeos",
     verTodos: "Ver todos",
+    enMapa: "Ver en el mapa",
   },
 
   noEncontrado: {
@@ -122,6 +169,50 @@ const en: Textos = {
   enRed: (red: string) => `Sideral Techno on ${red}`,
   seguir: "Follow on Instagram",
 
+  nav: {
+    principal: "Main",
+    videos: "Videos",
+    mapa: "Map",
+    contacto: "Write to us",
+  },
+
+  menu: {
+    titulo: "Menu",
+    abrir: "Open the menu",
+    cerrar: "Close the menu",
+    videos: "All of them, with search",
+    mapa: "The Ruta del Bakalao, club by club",
+    redes: "Follow us",
+  },
+
+  mapa: {
+    titulo: "Map of the Ruta del Bakalao",
+    descripcion: "Valencia's Ruta del Bakalao on the map: the clubs that already have a video, each in its place and with its own page.",
+    serie: "Spanish scene · Ruta del Bakalao",
+    intro: "Each dot is a club with its own video. Select it to open its page.",
+    aviso: "This is not the full list of the Ruta: the map fills in with every new video.",
+    cuenta: (clubes: number, videos: number) => `${clubes} ${clubes === 1 ? "club" : "clubs"} · ${videos} ${videos === 1 ? "video" : "videos"}`,
+    region: "Interactive map of the Ruta del Bakalao",
+    ayuda: "Drag to move the map and pinch, or use the buttons, to zoom. With the keyboard: the arrow keys move it and the plus and minus keys zoom in and out.",
+    ampliar: "Zoom in",
+    reducir: "Zoom out",
+    restablecer: "See the whole Ruta",
+    acercar: "Zoom the map in",
+    rueda: "Ctrl + scroll to zoom",
+    ruedaMac: "⌘ + scroll to zoom",
+    cargando: "Loading the map",
+    fallo: "The map could not be loaded.",
+    reintentar: "Try again",
+    verFicha: "See the page",
+    cerrar: "Close",
+    aproximado: "Approximate location",
+    mar: "Mediterranean\nSea",
+    saler: "El Saler road",
+    atribucion: "© OpenStreetMap contributors",
+    videos: "Videos on the Ruta",
+    sinJs: "The map needs JavaScript. All the videos on the Ruta are listed below.",
+  },
+
   portada: {
     etiqueta: (usuario: string) => `${usuario} on Instagram and TikTok`,
     titular: "Techno culture",
@@ -130,6 +221,8 @@ const en: Textos = {
     verVideos: (n: number) => `See all ${n} videos`,
     nuevo: "New",
     lista: "Sideral Techno videos",
+    mapa: "The Ruta clubs that already have a video, each in its place.",
+    verMapa: "Open the map",
   },
 
   buscador: {
@@ -192,6 +285,7 @@ const en: Textos = {
     asuntoCorreccion: "Correction",
     masVideos: "More videos",
     verTodos: "See all",
+    enMapa: "See on the map",
   },
 
   noEncontrado: {

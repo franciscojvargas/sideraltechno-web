@@ -7,11 +7,13 @@ import { Markdown } from "@/components/Markdown";
 import { Pagina } from "@/components/Pagina";
 import { ListaFuentes } from "@/components/Fuentes";
 import { Cuadricula } from "@/components/Cuadricula";
+import { EnlaceMapa } from "@/components/EnlaceMapa";
 import { IconoInstagram, SeguirInstagram } from "@/components/Redes";
-import { enIdioma, tarjeta, todosLosVideos, urlInstagram, urlTiktok, videoPorId, videosPublicados } from "@/lib/content";
+import { enElMapa, enIdioma, tarjeta, todosLosVideos, urlInstagram, urlTiktok, videoPorId, videosPublicados } from "@/lib/content";
 import { fechaISO, fechaLarga } from "@/lib/fechas";
 import { idiomaActual, idiomaDesconocido } from "@/lib/idioma-actual";
 import { IDIOMAS, IDIOMA_ORIGINAL, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
+import { PARAMETRO_LUGAR } from "@/lib/mapa";
 import { MOSTRAR_BORRADORES, SITIO, mailto, jsonLd } from "@/lib/sitio";
 import { TEXTOS } from "@/lib/textos";
 import { A_FICHA, A_PORTADA, COMPARTE, portada as nombrePortada } from "@/lib/transiciones";
@@ -155,6 +157,8 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
               {v.serie && <span lang={langContenido}>{v.serie}</span>}
               {v.publicado && <time dateTime={fechaISO(v.publicado)}>{fechaLarga(v.publicado, idioma)}</time>}
               {v.lugar && <span lang={idioma === IDIOMA_ORIGINAL ? undefined : IDIOMA_ORIGINAL}>{[v.lugar.municipio ?? v.lugar.nombre, v.lugar.provincia].filter(Boolean).join(", ")}</span>}
+              {/* Los clubes de la Ruta con coordenadas están en el mapa: el enlace lo abre en este. */}
+              {enElMapa(original) && <EnlaceMapa href={`${ruta(idioma, "/mapa")}?${PARAMETRO_LUGAR}=${v.id}`} className="enlace toque text-blanco/80">{t.enMapa}</EnlaceMapa>}
               {v.estado === "borrador" && <span className="text-blanco/60">{t.borrador}</span>}
             </p>
             <h1 className="titular mt-5 max-w-5xl text-[clamp(2.1rem,4.6vw,5.25rem)]" lang={langContenido}>{v.titulo}</h1>

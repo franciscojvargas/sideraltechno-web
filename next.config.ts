@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { IDIOMAS as idiomas, IDIOMA_ORIGINAL as original } from "./src/lib/idiomas.ts";
+import { URL_MAPA_BASE as mapaBase } from "./src/lib/mapa.ts";
 
 const desarrollo = process.env.NODE_ENV === "development";
 const ID = "[a-z0-9]+";
@@ -71,6 +72,7 @@ const nextConfig: NextConfig = {
       { source: `/${original}/feed.xml`, destination: "/feed.xml", permanent: true },
       { source: `/${original}/indice.json`, destination: "/indice.json", permanent: true },
       { source: `/${original}/catalogo.json`, destination: "/catalogo.json", permanent: true },
+      { source: `/${original}/mapa`, destination: "/mapa", permanent: true },
       { source: "/pagina/1", destination: "/", permanent: true },
       { source: `/${original}/pagina/:n(${N})`, destination: "/pagina/:n", permanent: true },
       ...otros.map((i) => ({ source: `/${i}/pagina/1`, destination: `/${i}`, permanent: true })),
@@ -91,6 +93,7 @@ const nextConfig: NextConfig = {
         { source: "/feed.xml", destination: `/${original}/feed.xml` },
         { source: "/indice.json", destination: `/${original}/indice.json` },
         { source: "/catalogo.json", destination: `/${original}/catalogo.json` },
+        { source: "/mapa", destination: `/${original}/mapa` },
         { source: `/pagina/:n(${N})`, destination: `/${original}/pagina/:n` },
         { source: `/videos/:id(${ID})`, destination: `/${original}/videos/:id` },
         { source: `/videos/:id(${ID})/og.png`, destination: `/${original}/videos/:id/og.png` },
@@ -102,6 +105,20 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: seguridad },
       { source: "/portadas/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
+      // Quien abre /mapa pide el mapa base a la vez que el código, no después de arrancarlo. Va en la cabecera del documento
+      // y no en la página (preload() o <link>): así no lo descargan las páginas que solo precargan un enlace al mapa.
+      ...["/mapa", ...idiomas.filter((i) => i !== original).map((i) => `/${i}/mapa`)].map((source) => ({
+        source,
+        headers: [{ key: "Link", value: `<${mapaBase}>; rel=preload; as=fetch; crossorigin=anonymous` }],
+      })),
+      // El mapa base de /mapa: su nombre lleva la versión del formato, así que puede guardarse una semana. Es para la propia web.
+      {
+        source: "/mapas/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
       // El índice del buscador y el catálogo son para la propia web, no para los resultados de Google.
       ...["/indice.json", "/catalogo.json", ...idiomas.flatMap((i) => [`/${i}/indice.json`, `/${i}/catalogo.json`])].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex" }] })),
       // Imágenes públicas: los lectores RSS y las vistas previas de otras webs deben poder mostrarlas.

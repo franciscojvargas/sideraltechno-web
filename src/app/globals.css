@@ -63,6 +63,11 @@
     outline: 2px solid var(--rojo);
     outline-offset: 2px;
   }
+
+  /* Con el menú del móvil abierto, la página de debajo no se desplaza. */
+  html:has(.menu[open]) {
+    overflow: hidden;
+  }
 }
 
 @layer components {
@@ -290,6 +295,199 @@
     padding-top: max(0.75rem, env(safe-area-inset-top));
   }
 
+  /* La línea de carga (LineaCarga.tsx), en el filo de la cabecera: solo se ve si una página tarda en llegar. */
+  .linea-carga {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--rojo);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  .linea-carga[data-estado="va"] {
+    opacity: 1;
+    transform: scaleX(0.7);
+  }
+  .linea-carga[data-estado="llega"] {
+    transform: scaleX(1);
+  }
+
+  /* Navegación de la cabecera (pantallas anchas): el enlace ocupa más alto que su texto, para acertar sin apuntar. */
+  .nav-barra {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .nav-barra a {
+    display: inline-flex;
+    align-items: center;
+    /* 44 px para el dedo (tabletas); el margen negativo evita que la cabecera crezca. */
+    height: 2.75rem;
+    margin-block: -0.125rem;
+    padding-inline: 0.625rem;
+    color: rgba(242, 242, 236, 0.8);
+  }
+
+  /* Enlaces del tamaño de una etiqueta: el dedo acierta en 44 px aunque el texto mida 11. */
+  .toque {
+    position: relative;
+  }
+  .toque::after {
+    content: "";
+    position: absolute;
+    inset: -1rem -0.5rem;
+  }
+  .nav-barra a[aria-current] {
+    color: var(--blanco);
+  }
+  .nav-barra a[aria-current] .enlace {
+    background-size: 100% 1px;
+  }
+
+  /* Menú del móvil (Menu.tsx). El botón mide 44 px, pero no hace más alta la cabecera, y sus rayas acaban en el margen. */
+  .menu-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.125rem -0.75rem -0.125rem 0;
+    border-radius: 9999px;
+    color: var(--blanco);
+    cursor: pointer;
+  }
+  /* Con bordes y no con fondo: en alto contraste siguen viéndose. */
+  .rayas {
+    position: relative;
+    display: block;
+    width: 1.25rem;
+    height: 0.875rem;
+  }
+  .rayas > span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    border-top: 2px solid;
+  }
+  .rayas > :nth-child(2) {
+    top: 0.375rem;
+  }
+  .rayas > :nth-child(3) {
+    top: 0.75rem;
+  }
+  /* Dentro del menú, las rayas son el aspa de cerrar. */
+  .menu .rayas > :nth-child(1) {
+    transform: translateY(0.375rem) rotate(45deg);
+  }
+  .menu .rayas > :nth-child(2) {
+    opacity: 0;
+  }
+  .menu .rayas > :nth-child(3) {
+    transform: translateY(-0.375rem) rotate(-45deg);
+  }
+
+  /* Un <dialog> modal a pantalla completa: su barra repite la cabecera, y lo que no cabe (móvil tumbado) se desplaza dentro. */
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--carbon) var(--grano);
+    color: var(--blanco);
+  }
+  .menu[open] {
+    display: flex;
+  }
+  .menu::backdrop {
+    background: var(--carbon);
+  }
+  .menu-enlace {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--linea);
+  }
+  .menu-enlace > .titular {
+    font-size: clamp(2rem, 10.5vw, 2.75rem);
+  }
+  /* La página en la que se está lleva la regla roja de los titulares. */
+  .menu-enlace[aria-current] > .titular::after {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 3px;
+    margin-top: 0.875rem;
+    background: var(--rojo);
+  }
+  .menu-enlace > .etiqueta {
+    line-height: 1.5;
+  }
+  .menu-pie {
+    margin-top: auto;
+    padding-top: 2.5rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .menu-pie > .menu-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    border-top: 1px solid var(--linea);
+  }
+  /* En el menú todo se pulsa con el dedo: el idioma y las redes crecen hasta los 44 px. */
+  .menu .idiomas a {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+  .menu .red {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* En una pantalla baja (un móvil pequeño) las filas se aprietan para que el menú quepa sin desplazarlo. */
+  @media (height < 40rem) {
+    .menu-enlace {
+      gap: 0.5rem;
+      padding-block: 1rem;
+    }
+    .menu-pie {
+      padding-top: 1.25rem;
+    }
+    .menu-pie > .menu-fila {
+      min-height: 3.5rem;
+    }
+  }
+
+  /* Sin JS el menú no se puede abrir: el botón no se enseña y la cabecera lleva los enlaces y el idioma a cualquier ancho
+     (las redes siguen en el pie). !important: «hidden» y «flex» son utilidades, y las utilidades van en una capa posterior. */
+  @media (scripting: none) {
+    .cabecera > .menu-boton {
+      display: none;
+    }
+    .cabecera-ancha {
+      display: flex !important;
+    }
+    @media (width < 40rem) {
+      .cabecera-redes {
+        display: none !important;
+      }
+      /* En 320 px, el logo, los dos enlaces y el idioma caben justos: los enlaces se arriman. */
+      .nav-barra a {
+        padding-inline: 0.375rem;
+      }
+    }
+  }
+
   .reja .rotulo {
     display: none;
   }
@@ -315,6 +513,10 @@
       transform: scale(0.97);
       opacity: 0.85;
     }
+    .menu-boton:active,
+    .menu-enlace:active {
+      opacity: 0.6;
+    }
     .reja a:active {
       opacity: 0.7;
     }
@@ -338,9 +540,13 @@
       background: var(--blanco);
       transform: translateY(-2px);
     }
-    .enlace:hover {
+    .enlace:hover,
+    .nav-barra a:hover .enlace {
       background-size: 100% 1px;
       color: var(--blanco);
+    }
+    .menu-boton:hover {
+      background: rgba(242, 242, 236, 0.08);
     }
     .idiomas a:not([aria-current="page"]):hover,
     .segmento button:not([aria-pressed="true"]):hover {
@@ -387,6 +593,10 @@
       text-decoration: underline 2px;
       text-underline-offset: 0.25em;
     }
+    .menu-enlace[aria-current] > .titular::after,
+    .linea-carga {
+      background: Highlight;
+    }
   }
 }
 
@@ -397,6 +607,59 @@
     --curva-sale: cubic-bezier(0.4, 0, 1, 1);
   }
 
+  /* La línea de carga avanza hasta el 70 % y espera; al llegar la página, se completa y se funde. */
+  .linea-carga[data-estado="va"] {
+    transition: transform 400ms var(--curva-entra);
+  }
+  .linea-carga[data-estado="llega"] {
+    transition:
+      transform 150ms linear,
+      opacity 200ms linear 150ms;
+  }
+
+  /* El menú del móvil se funde al abrir y al cerrar (allow-discrete: el <dialog> pasa por display: none y por la capa
+     superior), sus filas suben 10 px en una cascada corta y las rayas del botón giran hasta el aspa. Donde no hay
+     @starting-style, abre y cierra de golpe. Hacia otra página (data-directo) se quita sin fundido. */
+  .menu {
+    opacity: 0;
+    transition:
+      opacity 140ms var(--curva-sale),
+      display 140ms allow-discrete,
+      overlay 140ms allow-discrete;
+  }
+  .menu[open] {
+    opacity: 1;
+    transition-duration: 180ms;
+    transition-timing-function: var(--curva-entra);
+  }
+  .menu[data-directo] {
+    transition: none;
+  }
+  .menu[open] .menu-fila {
+    transition:
+      opacity 240ms var(--curva-entra),
+      transform 240ms var(--curva-entra);
+    transition-delay: calc(40ms + var(--i, 0) * 25ms);
+  }
+  .menu[open] .rayas > span {
+    transition:
+      opacity 200ms var(--curva-entra),
+      transform 200ms var(--curva-entra);
+  }
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+    }
+    .menu[open] .menu-fila {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .menu[open] .rayas > span {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   /* Transiciones de vista (src/lib/transiciones.ts). La cabecera no se mueve; la página que sale se funde y la que
      llega sube 8 px; la portada pulsada vuela hasta su sitio en la ficha. */
   ::view-transition-group(cabecera) {
@@ -405,6 +668,17 @@
   }
   ::view-transition-old(cabecera) {
     display: none;
+  }
+  /* Desde el menú del móvil, la página nueva llega con el menú aún abierto. El menú tapa mientras la página vieja se
+     funde debajo (120 ms) y solo entonces se funde él, ya sobre la nueva: la vieja no llega a entreverse. */
+  .menu[open] {
+    view-transition-name: menu;
+  }
+  ::view-transition-group(menu) {
+    z-index: 110;
+  }
+  ::view-transition-old(menu) {
+    animation: 200ms var(--curva-sale) 120ms both funde-sale;
   }
   ::view-transition-new(cabecera) {
     animation: none;

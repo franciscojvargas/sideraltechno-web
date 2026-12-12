@@ -1,11 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// El movimiento nuevo (transiciones de vista y tarjetas que entran) solo existe con «sin preferencia» de movimiento,
-// es breve y no usa nada que cueste fluidez. Con «reducir movimiento», las transiciones de vista se apagan.
+// El movimiento nuevo (transiciones de vista, tarjetas que entran, el menú del móvil y la tarjeta del mapa) solo existe con
+// «sin preferencia» de movimiento, es breve y no usa nada que cueste fluidez. Con «reducir movimiento», las transiciones de
+// vista se apagan.
 
 const sinComentarios = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const CSS = { globals: sinComentarios("src/app/globals.css"), indice: sinComentarios("src/app/[lang]/indice.css") };
+const CSS = {
+  globals: sinComentarios("src/app/globals.css"),
+  indice: sinComentarios("src/app/[lang]/indice.css"),
+  portada: sinComentarios("src/app/[lang]/portada.css"),
+  mapa: sinComentarios("src/app/[lang]/mapa/mapa.css"),
+};
 
 /** El contenido de cada bloque @media que contiene `condicion`, con sus llaves equilibradas. */
 function bloques(css: string, condicion: RegExp): string[] {
@@ -33,7 +39,12 @@ describe("movimiento", () => {
       expect(fuera).not.toMatch(/::view-transition-(old|new)\([^)]*\)\s*\{[^}]*animation:(?!\s*none)/);
       expect(fuera).not.toMatch(/@starting-style/);
       expect(fuera).not.toMatch(/data-entra/);
+      expect(fuera).not.toMatch(/allow-discrete/);
     }
+  });
+  it("el menú del móvil y la tarjeta del mapa entran solo con @starting-style, dentro de «sin preferencia»", () => {
+    expect(bloques(CSS.globals, SIN_PREFERENCIA).join("\n")).toMatch(/@starting-style\s*\{[^@]*\.menu\[open\]/);
+    expect(bloques(CSS.mapa, SIN_PREFERENCIA).join("\n")).toMatch(/@starting-style\s*\{[^@]*\.mapa-tarjeta/);
   });
   it("con «reducir movimiento» se apagan las transiciones de vista", () => {
     const reduce = bloques(CSS.globals, /prefers-reduced-motion:\s*reduce/).join("\n");
