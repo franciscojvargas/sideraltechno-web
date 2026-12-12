@@ -7,6 +7,7 @@
     "validar": "node scripts/validar.ts",
     "publicar": "node scripts/publicar.ts",
     "mapa": "node scripts/mapa.ts",
+    "traducir": "node scripts/traducir.ts",
     "prebuild": "node scripts/validar.ts",
     "build": "next build",
     "postbuild": "node scripts/tamanos.ts",
@@ -27,6 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^26.6.11",
     "@types/react": "^19",
