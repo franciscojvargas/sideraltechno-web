@@ -247,6 +247,17 @@ export function conjuntos(lugares: Pick<LugarMapa, "id" | "x" | "y">[]): Grupo[]
   return agrupar(lugares, K_MAX);
 }
 
+/**
+ * Las paradas del recorrido por la Ruta: los conjuntos de clubes, de norte a sur (y, a la misma altura, de oeste a este).
+ * Es el orden en que los encuentra quien baja de València hacia Sueca.
+ */
+export function paradas(lugares: Pick<LugarMapa, "id" | "x" | "y">[]): Grupo[] {
+  return conjuntos(lugares).sort((a, b) => a.y - b.y || a.x - b.x);
+}
+
+/** La escala mínima, en px por km, a la que el recorrido enseña cada parada: el club y lo que tiene alrededor. */
+export const K_RECORRIDO = 45;
+
 /** La escala a la que los lugares de un grupo dejan de pisarse (con algo de aire), o K_MAX si están en el mismo punto. */
 export function escalaQueSepara(lugares: Pick<LugarMapa, "x" | "y">[], radio = RADIO_GRUPO): number {
   let minima = Infinity;

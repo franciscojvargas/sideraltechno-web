@@ -9,6 +9,7 @@ import {
   CLASES_VIA,
   ENCUADRE,
   K_MAX,
+  K_RECORRIDO,
   PARAMETRO_LUGAR,
   URL_MAPA_BASE,
   URL_MINIMAPA,
@@ -29,6 +30,7 @@ import {
   kMinima,
   limitar,
   lugarDeUrl,
+  paradas,
   pasoRedondo,
   proyectar,
 } from "../src/lib/mapa";
@@ -234,6 +236,15 @@ describe("marcas", () => {
     // Para deshacer un grupo se miran los conjuntos, no los clubes: la escala que separa Barraca+vecino de Chocolate existe.
     const centros = juntos.filter((c) => c.ids.includes("barraca") || c.ids.includes("chocolate"));
     expect(escalaQueSepara(centros)).toBeLessThan(K_MAX);
+  });
+  it("el recorrido para en cada club de norte a sur, y dos clubes pared con pared son una sola parada", () => {
+    expect(paradas(lugares).map((c) => c.ids)).toEqual([["actv"], ["spook"], ["barraca"], ["chocolate"]]);
+    const vecino = { id: "vecino", x: lugares[0].x, y: lugares[0].y - 0.06 };
+    expect(paradas([vecino, ...lugares]).map((c) => c.ids)).toEqual([["actv"], ["spook"], ["vecino", "barraca"], ["chocolate"]]);
+    expect(paradas([])).toEqual([]);
+    // A la escala del recorrido, Barraca y Chocolate aún se pisan: el mapa se acerca más para separarlos.
+    expect(agrupar([lugares[0], lugares[2]], K_RECORRIDO)).toHaveLength(1);
+    expect(K_RECORRIDO).toBeLessThan(K_MAX);
   });
   it("agrupar no depende del desplazamiento, solo de la escala y del orden", () => {
     const corridos = lugares.map((l) => ({ ...l, x: l.x + 37, y: l.y - 12 }));

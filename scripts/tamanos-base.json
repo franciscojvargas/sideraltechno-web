@@ -2,428 +2,428 @@
   "css": 44010,
   "paginas": {
     "/es": {
-      "gzip": 37580,
-      "brotli": 21210
+      "gzip": 37581,
+      "brotli": 21199
     },
     "/es/mapa": {
-      "gzip": 33770,
-      "brotli": 18956
+      "gzip": 34154,
+      "brotli": 19192
     },
     "/es/videos/actv": {
-      "gzip": 37213,
-      "brotli": 20870
+      "gzip": 37214,
+      "brotli": 20834
     },
     "/es/videos/amnesia": {
-      "gzip": 38416,
-      "brotli": 21306
+      "gzip": 38417,
+      "brotli": 21330
     },
     "/es/videos/atkins": {
-      "gzip": 37121,
-      "brotli": 20792
+      "gzip": 37123,
+      "brotli": 20807
     },
     "/es/videos/barraca": {
-      "gzip": 37723,
-      "brotli": 20963
+      "gzip": 37724,
+      "brotli": 20959
     },
     "/es/videos/barraca2": {
-      "gzip": 38810,
-      "brotli": 21460
+      "gzip": 38812,
+      "brotli": 21456
     },
     "/es/videos/berghain": {
-      "gzip": 41639,
-      "brotli": 22874
+      "gzip": 41638,
+      "brotli": 22851
     },
     "/es/videos/berlinmakina": {
-      "gzip": 40989,
-      "brotli": 22607
+      "gzip": 40990,
+      "brotli": 22589
     },
     "/es/videos/bombo": {
-      "gzip": 34705,
-      "brotli": 19396
+      "gzip": 34706,
+      "brotli": 19366
     },
     "/es/videos/calidad": {
-      "gzip": 35341,
-      "brotli": 19805
+      "gzip": 35342,
+      "brotli": 19750
     },
     "/es/videos/cdjvinilo": {
-      "gzip": 41303,
-      "brotli": 22574
+      "gzip": 41306,
+      "brotli": 22586
     },
     "/es/videos/chandler": {
-      "gzip": 37859,
-      "brotli": 20849
+      "gzip": 37860,
+      "brotli": 20890
     },
     "/es/videos/chocolate": {
-      "gzip": 40844,
-      "brotli": 22379
+      "gzip": 40847,
+      "brotli": 22405
     },
     "/es/videos/coliseum": {
-      "gzip": 40237,
-      "brotli": 22100
+      "gzip": 40238,
+      "brotli": 22082
     },
     "/es/videos/copera": {
-      "gzip": 36214,
-      "brotli": 20285
+      "gzip": 36215,
+      "brotli": 20302
     },
     "/es/videos/correccion": {
-      "gzip": 36468,
-      "brotli": 20484
+      "gzip": 36470,
+      "brotli": 20468
     },
     "/es/videos/cuantas": {
-      "gzip": 35127,
-      "brotli": 19699
+      "gzip": 35128,
+      "brotli": 19665
     },
     "/es/videos/dc10": {
-      "gzip": 37498,
-      "brotli": 20767
+      "gzip": 37500,
+      "brotli": 20757
     },
     "/es/videos/detroit": {
-      "gzip": 35737,
-      "brotli": 19955
+      "gzip": 35738,
+      "brotli": 19973
     },
     "/es/videos/domo": {
-      "gzip": 39695,
-      "brotli": 21882
+      "gzip": 39696,
+      "brotli": 21889
     },
     "/es/videos/eclipse": {
-      "gzip": 38803,
-      "brotli": 21231
+      "gzip": 38804,
+      "brotli": 21250
     },
     "/es/videos/elrow": {
-      "gzip": 37873,
-      "brotli": 20978
+      "gzip": 37872,
+      "brotli": 20962
     },
     "/es/videos/family": {
-      "gzip": 39160,
-      "brotli": 21608
+      "gzip": 39161,
+      "brotli": 21570
     },
     "/es/videos/florida": {
       "gzip": 36405,
-      "brotli": 20346
+      "brotli": 20332
     },
     "/es/videos/hajji": {
-      "gzip": 39279,
-      "brotli": 21660
+      "gzip": 39280,
+      "brotli": 21650
     },
     "/es/videos/ibizagta": {
       "gzip": 41773,
-      "brotli": 22912
+      "brotli": 22897
     },
     "/es/videos/jaguar": {
-      "gzip": 39113,
-      "brotli": 21624
+      "gzip": 39115,
+      "brotli": 21649
     },
     "/es/videos/ku": {
-      "gzip": 43848,
-      "brotli": 23785
+      "gzip": 43849,
+      "brotli": 23771
     },
     "/es/videos/ley": {
-      "gzip": 38061,
-      "brotli": 21101
+      "gzip": 38065,
+      "brotli": 21050
     },
     "/es/videos/limitador": {
       "gzip": 34081,
-      "brotli": 19009
+      "brotli": 19010
     },
     "/es/videos/loveparade": {
-      "gzip": 39996,
-      "brotli": 22041
+      "gzip": 39998,
+      "brotli": 22015
     },
     "/es/videos/masia": {
       "gzip": 35819,
-      "brotli": 20043
+      "brotli": 20052
     },
     "/es/videos/mesas": {
       "gzip": 35575,
-      "brotli": 19892
+      "brotli": 19911
     },
     "/es/videos/metro": {
-      "gzip": 38008,
-      "brotli": 20979
+      "gzip": 38009,
+      "brotli": 20987
     },
     "/es/videos/mezcla": {
-      "gzip": 39785,
-      "brotli": 21834
+      "gzip": 39787,
+      "brotli": 21799
     },
     "/es/videos/monegros": {
       "gzip": 43528,
-      "brotli": 23572
+      "brotli": 23556
     },
     "/es/videos/mulero": {
-      "gzip": 34771,
-      "brotli": 19495
+      "gzip": 34773,
+      "brotli": 19492
     },
     "/es/videos/muro": {
-      "gzip": 39930,
-      "brotli": 21965
+      "gzip": 39932,
+      "brotli": 21937
     },
     "/es/videos/nitsa": {
-      "gzip": 41449,
-      "brotli": 22765
+      "gzip": 41451,
+      "brotli": 22780
     },
     "/es/videos/non": {
-      "gzip": 38525,
-      "brotli": 21187
+      "gzip": 38526,
+      "brotli": 21191
     },
     "/es/videos/oido": {
-      "gzip": 33993,
-      "brotli": 19063
+      "gzip": 33994,
+      "brotli": 19054
     },
     "/es/videos/pontaeri": {
-      "gzip": 42029,
-      "brotli": 22957
+      "gzip": 42031,
+      "brotli": 22956
     },
     "/es/videos/revival": {
-      "gzip": 39300,
-      "brotli": 21826
+      "gzip": 39302,
+      "brotli": 21798
     },
     "/es/videos/rojo": {
-      "gzip": 35762,
-      "brotli": 20073
+      "gzip": 35763,
+      "brotli": 20032
     },
     "/es/videos/ruta": {
-      "gzip": 35845,
-      "brotli": 20119
+      "gzip": 35846,
+      "brotli": 20113
     },
     "/es/videos/sincierre": {
-      "gzip": 39018,
-      "brotli": 21537
+      "gzip": 39020,
+      "brotli": 21518
     },
     "/es/videos/sonar": {
       "gzip": 38438,
-      "brotli": 21080
+      "brotli": 21097
     },
     "/es/videos/sonora": {
-      "gzip": 41111,
-      "brotli": 22545
+      "gzip": 41112,
+      "brotli": 22562
     },
     "/es/videos/spaceofsound": {
-      "gzip": 37818,
-      "brotli": 20879
+      "gzip": 37819,
+      "brotli": 20919
     },
     "/es/videos/spook": {
-      "gzip": 39358,
-      "brotli": 21733
+      "gzip": 39359,
+      "brotli": 21739
     },
     "/es/videos/tunegirl": {
-      "gzip": 39015,
-      "brotli": 21441
+      "gzip": 39017,
+      "brotli": 21432
     },
     "/es/videos/zul": {
-      "gzip": 39581,
-      "brotli": 21836
+      "gzip": 39582,
+      "brotli": 21851
     },
     "/en": {
-      "gzip": 37400,
-      "brotli": 21068
+      "gzip": 37402,
+      "brotli": 21053
     },
     "/en/mapa": {
-      "gzip": 33586,
-      "brotli": 18844
+      "gzip": 33971,
+      "brotli": 19098
     },
     "/en/videos/actv": {
-      "gzip": 36784,
-      "brotli": 20494
+      "gzip": 36786,
+      "brotli": 20499
     },
     "/en/videos/amnesia": {
-      "gzip": 37774,
-      "brotli": 20918
+      "gzip": 37777,
+      "brotli": 20903
     },
     "/en/videos/atkins": {
-      "gzip": 36456,
-      "brotli": 20347
+      "gzip": 36458,
+      "brotli": 20306
     },
     "/en/videos/barraca": {
-      "gzip": 37216,
-      "brotli": 20604
+      "gzip": 37217,
+      "brotli": 20593
     },
     "/en/videos/barraca2": {
-      "gzip": 38168,
-      "brotli": 20974
+      "gzip": 38170,
+      "brotli": 20976
     },
     "/en/videos/berghain": {
       "gzip": 40892,
-      "brotli": 22399
+      "brotli": 22400
     },
     "/en/videos/berlinmakina": {
-      "gzip": 40117,
-      "brotli": 21923
+      "gzip": 40118,
+      "brotli": 21963
     },
     "/en/videos/bombo": {
-      "gzip": 34085,
-      "brotli": 18977
+      "gzip": 34086,
+      "brotli": 18988
     },
     "/en/videos/calidad": {
-      "gzip": 34856,
-      "brotli": 19412
+      "gzip": 34857,
+      "brotli": 19476
     },
     "/en/videos/cdjvinilo": {
       "gzip": 40571,
-      "brotli": 22112
+      "brotli": 22114
     },
     "/en/videos/chandler": {
-      "gzip": 37392,
-      "brotli": 20554
+      "gzip": 37394,
+      "brotli": 20544
     },
     "/en/videos/chocolate": {
-      "gzip": 40462,
-      "brotli": 21963
+      "gzip": 40465,
+      "brotli": 21996
     },
     "/en/videos/coliseum": {
-      "gzip": 39957,
-      "brotli": 21709
+      "gzip": 39956,
+      "brotli": 21724
     },
     "/en/videos/copera": {
-      "gzip": 35678,
-      "brotli": 19987
+      "gzip": 35680,
+      "brotli": 19924
     },
     "/en/videos/correccion": {
-      "gzip": 35931,
-      "brotli": 20075
+      "gzip": 35933,
+      "brotli": 20088
     },
     "/en/videos/cuantas": {
-      "gzip": 34653,
-      "brotli": 19354
+      "gzip": 34654,
+      "brotli": 19363
     },
     "/en/videos/dc10": {
-      "gzip": 36497,
-      "brotli": 20374
+      "gzip": 36498,
+      "brotli": 20328
     },
     "/en/videos/detroit": {
-      "gzip": 35260,
-      "brotli": 19619
+      "gzip": 35261,
+      "brotli": 19603
     },
     "/en/videos/domo": {
       "gzip": 38931,
-      "brotli": 21265
+      "brotli": 21261
     },
     "/en/videos/eclipse": {
       "gzip": 38210,
-      "brotli": 20868
+      "brotli": 20841
     },
     "/en/videos/elrow": {
-      "gzip": 37349,
-      "brotli": 20648
+      "gzip": 37351,
+      "brotli": 20619
     },
     "/en/videos/family": {
       "gzip": 38814,
-      "brotli": 21248
+      "brotli": 21268
     },
     "/en/videos/florida": {
-      "gzip": 36055,
-      "brotli": 20037
+      "gzip": 36056,
+      "brotli": 20024
     },
     "/en/videos/hajji": {
-      "gzip": 38487,
-      "brotli": 21185
+      "gzip": 38489,
+      "brotli": 21164
     },
     "/en/videos/ibizagta": {
-      "gzip": 40935,
-      "brotli": 22336
+      "gzip": 40934,
+      "brotli": 22329
     },
     "/en/videos/jaguar": {
-      "gzip": 38458,
-      "brotli": 21234
+      "gzip": 38460,
+      "brotli": 21231
     },
     "/en/videos/ku": {
-      "gzip": 43006,
-      "brotli": 23198
+      "gzip": 43007,
+      "brotli": 23185
     },
     "/en/videos/ley": {
-      "gzip": 37394,
-      "brotli": 20592
+      "gzip": 37395,
+      "brotli": 20601
     },
     "/en/videos/limitador": {
       "gzip": 33681,
-      "brotli": 18698
+      "brotli": 18725
     },
     "/en/videos/loveparade": {
-      "gzip": 39395,
-      "brotli": 21592
+      "gzip": 39397,
+      "brotli": 21545
     },
     "/en/videos/masia": {
-      "gzip": 35441,
-      "brotli": 19716
+      "gzip": 35442,
+      "brotli": 19727
     },
     "/en/videos/mesas": {
-      "gzip": 35125,
-      "brotli": 19564
+      "gzip": 35126,
+      "brotli": 19575
     },
     "/en/videos/metro": {
-      "gzip": 37535,
-      "brotli": 20576
+      "gzip": 37536,
+      "brotli": 20587
     },
     "/en/videos/mezcla": {
-      "gzip": 39085,
-      "brotli": 21330
+      "gzip": 39086,
+      "brotli": 21311
     },
     "/en/videos/monegros": {
-      "gzip": 43406,
-      "brotli": 23270
+      "gzip": 43408,
+      "brotli": 23264
     },
     "/en/videos/mulero": {
-      "gzip": 34280,
-      "brotli": 19124
+      "gzip": 34281,
+      "brotli": 19120
     },
     "/en/videos/muro": {
-      "gzip": 39126,
-      "brotli": 21411
+      "gzip": 39129,
+      "brotli": 21428
     },
     "/en/videos/nitsa": {
-      "gzip": 40841,
-      "brotli": 22339
+      "gzip": 40843,
+      "brotli": 22345
     },
     "/en/videos/non": {
-      "gzip": 37856,
-      "brotli": 20720
+      "gzip": 37857,
+      "brotli": 20728
     },
     "/en/videos/oido": {
       "gzip": 33642,
-      "brotli": 18724
+      "brotli": 18736
     },
     "/en/videos/pontaeri": {
-      "gzip": 41531,
-      "brotli": 22498
+      "gzip": 41532,
+      "brotli": 22531
     },
     "/en/videos/revival": {
-      "gzip": 38913,
-      "brotli": 21445
+      "gzip": 38916,
+      "brotli": 21458
     },
     "/en/videos/rojo": {
-      "gzip": 35428,
-      "brotli": 19798
+      "gzip": 35430,
+      "brotli": 19848
     },
     "/en/videos/ruta": {
       "gzip": 35367,
-      "brotli": 19781
+      "brotli": 19751
     },
     "/en/videos/sincierre": {
       "gzip": 38344,
-      "brotli": 21072
+      "brotli": 21038
     },
     "/en/videos/sonar": {
-      "gzip": 37960,
-      "brotli": 20822
+      "gzip": 37961,
+      "brotli": 20837
     },
     "/en/videos/sonora": {
-      "gzip": 40082,
-      "brotli": 21965
+      "gzip": 40085,
+      "brotli": 21897
     },
     "/en/videos/spaceofsound": {
       "gzip": 36961,
-      "brotli": 20537
+      "brotli": 20553
     },
     "/en/videos/spook": {
-      "gzip": 38907,
-      "brotli": 21388
+      "gzip": 38908,
+      "brotli": 21433
     },
     "/en/videos/tunegirl": {
-      "gzip": 38201,
-      "brotli": 20932
+      "gzip": 38203,
+      "brotli": 20913
     },
     "/en/videos/zul": {
-      "gzip": 38960,
-      "brotli": 21376
+      "gzip": 38961,
+      "brotli": 21325
     }
   }
 }
