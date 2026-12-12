@@ -10,6 +10,7 @@ const CSS = {
   globals: sinComentarios("src/app/globals.css"),
   indice: sinComentarios("src/app/[lang]/indice.css"),
   portada: sinComentarios("src/app/[lang]/portada.css"),
+  minimapa: sinComentarios("src/components/minimapa.css"),
   mapa: sinComentarios("src/app/[lang]/mapa/mapa.css"),
 };
 

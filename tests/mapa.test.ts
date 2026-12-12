@@ -18,6 +18,7 @@ import {
   agrupar,
   cajaDe,
   centrar,
+  cercanos,
   codificar,
   colocarRotulos,
   conjuntos,
@@ -245,6 +246,15 @@ describe("marcas", () => {
     // A la escala del recorrido, Barraca y Chocolate aún se pisan: el mapa se acerca más para separarlos.
     expect(agrupar([lugares[0], lugares[2]], K_RECORRIDO)).toHaveLength(1);
     expect(K_RECORRIDO).toBeLessThan(K_MAX);
+  });
+  it("los clubes cercanos salen del más próximo al más lejano, sin el propio club y con su distancia en km", () => {
+    const [barraca] = lugares;
+    const cerca = cercanos(barraca, lugares);
+    expect(cerca.map((c) => c.lugar.id)).toEqual(["chocolate", "spook", "actv"]);
+    expect(cerca[0].km).toBeCloseTo(0.52, 1);
+    expect(cerca[2].km).toBeGreaterThan(24);
+    expect(cercanos(barraca, lugares, 1)).toHaveLength(1);
+    expect(cercanos(barraca, [barraca])).toEqual([]);
   });
   it("agrupar no depende del desplazamiento, solo de la escala y del orden", () => {
     const corridos = lugares.map((l) => ({ ...l, x: l.x + 37, y: l.y - 12 }));

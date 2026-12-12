@@ -1,5 +1,6 @@
 /* Estilos propios de la portada: la puerta al mapa de la Ruta (MapaEnPortada.tsx). Aparte de globals.css, como los del
-   índice y los del mapa; la composición va con utilidades que ya existen, para no engordar el CSS en línea.
+   índice y los del mapa; la composición va con utilidades que ya existen, para no engordar el CSS en línea, y el minimapa
+   tiene los suyos (src/components/minimapa.css), que también usan las fichas.
    El mismo orden de capas que Tailwind, por si este fichero llega antes que globals.css. */
 @layer theme, base, components, utilities;
 
@@ -14,34 +15,5 @@
      pulsable se recogería bajo el dedo y el toque acabaría fuera del enlace. La respuesta al toque es solo la opacidad. */
   .boton-secundario.puerta-enlace:active {
     transform: none;
-  }
-  .minimapa {
-    aspect-ratio: 16 / 10;
-    transition: border-color 0.3s ease;
-  }
-  /* Los clubes: los mismos puntos que en el mapa. */
-  .minimapa > span {
-    position: absolute;
-    width: 0.625rem;
-    height: 0.625rem;
-    margin: -0.3125rem 0 0 -0.3125rem;
-    border-radius: 9999px;
-    background: var(--blanco);
-    box-shadow: 0 0 0 3px var(--carbon);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :has(> .minimapa):hover > .minimapa {
-      border-color: var(--gris-2);
-    }
-  }
-  /* Alto contraste: el dibujo es claro y necesita su fondo oscuro; los puntos son fondos, y conservan su color. */
-  @media (forced-colors: active) {
-    .minimapa,
-    .minimapa > span {
-      forced-color-adjust: none;
-    }
-    .minimapa {
-      background: var(--carbon);
-    }
   }
 }

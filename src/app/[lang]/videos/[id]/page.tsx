@@ -8,12 +8,13 @@ import { Pagina } from "@/components/Pagina";
 import { ListaFuentes } from "@/components/Fuentes";
 import { Cuadricula } from "@/components/Cuadricula";
 import { EnlaceMapa } from "@/components/EnlaceMapa";
+import { Minimapa } from "@/components/Minimapa";
 import { IconoInstagram, SeguirInstagram } from "@/components/Redes";
-import { enElMapa, enIdioma, tarjeta, todosLosVideos, urlInstagram, urlTiktok, videoPorId, videosPublicados } from "@/lib/content";
+import { enElMapa, enIdioma, lugaresDelMapa, tarjeta, todosLosVideos, urlInstagram, urlTiktok, videoPorId, videosDeLaRuta, videosPublicados } from "@/lib/content";
 import { fechaISO, fechaLarga } from "@/lib/fechas";
 import { idiomaActual, idiomaDesconocido } from "@/lib/idioma-actual";
 import { IDIOMAS, IDIOMA_ORIGINAL, LOCALE_OG, alternativas, ruta } from "@/lib/idiomas";
-import { PARAMETRO_LUGAR } from "@/lib/mapa";
+import { PARAMETRO_LUGAR, cercanos } from "@/lib/mapa";
 import { MOSTRAR_BORRADORES, SITIO, mailto, jsonLd } from "@/lib/sitio";
 import { TEXTOS } from "@/lib/textos";
 import { A_FICHA, A_PORTADA, COMPARTE, portada as nombrePortada } from "@/lib/transiciones";
@@ -88,6 +89,11 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
     .filter((x) => x.id !== v.id)
     .map((x) => tarjeta(x, idioma));
   const mas = [...otros.filter((x) => v.relacionados.includes(x.id)), ...otros.filter((x) => !v.relacionados.includes(x.id))].slice(0, 6);
+  // Si el vídeo es de un club del mapa de la Ruta: su sitio en el minimapa y los clubes que tiene más cerca.
+  const clubes = enElMapa(original) ? lugaresDelMapa(videosDeLaRuta(visibles()), idioma) : [];
+  const club = clubes.find((l) => l.videos.some((x) => x.id === v.id));
+  const cerca = club ? cercanos(club, clubes) : [];
+  const km = new Intl.NumberFormat(idioma === IDIOMA_ORIGINAL ? "es-ES" : "en-GB", { maximumFractionDigits: 1 });
 
   const datos = {
     "@context": "https://schema.org",
@@ -226,6 +232,33 @@ export default async function PaginaVideo({ params }: PageProps<"/[lang]/videos/
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {club && (
+              <section aria-labelledby="en-el-mapa" className="mt-14" lang={idioma}>
+                <h2 className="etiqueta mb-6" id="en-el-mapa">{t.enElMapa}</h2>
+                {/* Compuesto con utilidades que ya existían: ni una regla nueva en el CSS de las fichas. */}
+                <div className="grid max-w-3xl gap-6 sm:grid-cols-2">
+                  <EnlaceMapa href={`${ruta(idioma, "/mapa")}?${PARAMETRO_LUGAR}=${club.id}`} aria-label={t.verClubEnMapa(club.rotulo)} className="block">
+                    <Minimapa lugares={clubes} destacado={club.id} />
+                  </EnlaceMapa>
+                  {cerca.length > 0 && (
+                    <div>
+                      <h3 className="etiqueta">{t.cerca}</h3>
+                      <ul className="mt-2 text-sm">
+                        {cerca.map(({ lugar, km: distancia }) => (
+                          <li key={lugar.id} className="flex items-center justify-between gap-4 border-b border-linea pb-3 pt-3">
+                            <Link href={ruta(idioma, `/videos/${lugar.videos[0].id}`)} transitionTypes={A_FICHA} className="enlace toque font-bold">{lugar.rotulo}</Link>
+                            {/* Por debajo de 10 km, con un decimal: de Barraca a Chocolate hay medio kilómetro. */}
+                            <span className="shrink-0 tabular-nums text-gris">{t.aKm(km.format(distancia < 10 ? distancia : Math.round(distancia)))}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-3 text-xs text-gris-2">{t.enLineaRecta}</p>
+                    </div>
+                  )}
+                </div>
               </section>
             )}
 
